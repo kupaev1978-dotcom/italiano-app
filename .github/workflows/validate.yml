@@ -16,3 +16,5 @@ jobs:
       - name: Check JS syntax
         run: node --check js/app.js && node --check js/pwa.js
       - run: node tools/validate-course.js
+      - name: Check PWA assets and offline cache
+        run: node tools/check-pwa.js

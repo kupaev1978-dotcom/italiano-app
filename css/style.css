@@ -783,6 +783,37 @@ code {
   line-height: 1.4;
 }
 
+.install-guide {
+  border-top: 2px solid var(--border);
+  padding: 10px 0;
+}
+
+.install-guide:last-child {
+  padding-bottom: 0;
+}
+
+.install-guide summary {
+  padding: 4px 0;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.install-guide summary::marker {
+  color: var(--blue-dark);
+}
+
+.install-guide ol {
+  margin: 8px 0 4px;
+  padding-left: 22px;
+}
+
+.install-guide li {
+  margin: 6px 0;
+  line-height: 1.4;
+}
+
 .stat-btn {
   appearance: none;
   -webkit-appearance: none;

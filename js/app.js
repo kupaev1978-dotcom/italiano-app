@@ -1017,6 +1017,35 @@ function render() {
   }
 }
 
+function renderInstallCard() {
+  return `
+    <div class="card install-card">
+      <h3>📲 Установка на телефон</h3>
+      <p class="muted">Добавь приложение на экран «Домой» — оно откроется без адресной строки и будет работать офлайн после первого запуска.</p>
+
+      <details class="install-guide">
+        <summary>iPhone и iPad (Safari)</summary>
+        <ol>
+          <li>Открой эту страницу в Safari.</li>
+          <li>Нажми кнопку «Поделиться» (квадрат со стрелкой вверх).</li>
+          <li>Выбери «На экран „Домой“».</li>
+          <li>Нажми «Добавить» — на экране появится иконка Italiano.</li>
+        </ol>
+      </details>
+
+      <details class="install-guide">
+        <summary>Android (Chrome)</summary>
+        <ol>
+          <li>Открой эту страницу в Chrome.</li>
+          <li>Нажми меню ⋮ в правом верхнем углу.</li>
+          <li>Выбери «Установить приложение» или «Добавить на главный экран».</li>
+          <li>Подтверди установку — иконка появится на главном экране.</li>
+        </ol>
+      </details>
+    </div>
+  `;
+}
+
 function renderHome() {
   if (!window.COURSE) {
     app.innerHTML = `
@@ -1069,6 +1098,8 @@ function renderHome() {
           `).join('')}
         </section>
       `).join('')}
+
+      ${renderInstallCard()}
 
       <div class="card">
         <h3>⚙️ Режим разработчика</h3>

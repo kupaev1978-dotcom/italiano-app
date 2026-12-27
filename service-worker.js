@@ -4,6 +4,9 @@ const CORE_ASSETS = [
   './index.html',
   './manifest.json',
   './favicon.svg',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png',
 
   './css/style.css',
 
@@ -13,16 +16,50 @@ const CORE_ASSETS = [
   './data/course.js'
 ];
 
+async function cacheAssets(cache, urls) {
+  await Promise.allSettled(
+    urls.map(function (url) {
+      return cache.add(new Request(url, { cache: 'reload' }));
+    })
+  );
+}
+
+async function getLessonUrls() {
+  try {
+    const courseUrl = new URL('./data/course.js', self.location.href).href;
+    const response = await fetch(courseUrl, { cache: 'reload' });
+
+    if (!response || !response.ok) return [];
+
+    const text = await response.text();
+    const ids = new Set();
+    const pattern = /\{\s*id:\s*["']([a-z0-9-]+)["']/g;
+    let match;
+
+    while ((match = pattern.exec(text))) {
+      ids.add(match[1]);
+    }
+
+    return Array.from(ids).map(function (id) {
+      return './data/lessons/' + encodeURIComponent(id) + '.js';
+    });
+  } catch (error) {
+    return [];
+  }
+}
+
 self.addEventListener('install', function (event) {
   event.waitUntil(
     (async function () {
       const cache = await caches.open(CACHE_NAME);
 
-      await Promise.allSettled(
-        CORE_ASSETS.map(function (url) {
-          return cache.add(new Request(url, { cache: 'reload' }));
-        })
-      );
+      await cacheAssets(cache, CORE_ASSETS);
+
+      const lessonUrls = await getLessonUrls();
+
+      if (lessonUrls.length) {
+        await cacheAssets(cache, lessonUrls);
+      }
 
       await self.skipWaiting();
     })()
