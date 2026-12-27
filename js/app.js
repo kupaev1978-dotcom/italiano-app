@@ -99,9 +99,7 @@ function stopSpeaking() {
 
   try {
     const synth = window.speechSynthesis;
-    if (synth.speaking || synth.pending) {
-      synth.cancel();
-    }
+    synth.cancel();
   } catch (e) {
     // ignore
   }
