@@ -2068,18 +2068,33 @@ function extractListeningPhrases() {
     return phrases;
   }
 
-  const add = (itRaw, ruRaw) => {
+  const addPhrase = (itRaw, ruRaw) => {
     const it = cleanPhraseText(itRaw);
     const ru = cleanPhraseText(ruRaw);
 
     if (!isItalianPhrase(it) || !isRussianPhrase(ru)) return;
     if (it.length > 100 || ru.length > 140) return;
+    if (/[—–]/.test(it)) return;
 
     const key = it.toLowerCase();
     if (seen.has(key)) return;
 
     seen.add(key);
     phrases.push({ it, ru });
+  };
+
+  const add = (itRaw, ruRaw) => {
+    const it = cleanPhraseText(itRaw);
+    const ru = cleanPhraseText(ruRaw);
+    const itParts = it.split(/\s+\/\s+/);
+    const ruParts = ru.split(/\s+\/\s+/);
+
+    if (itParts.length > 1 && itParts.length === ruParts.length) {
+      itParts.forEach((part, index) => addPhrase(part, ruParts[index]));
+      return;
+    }
+
+    addPhrase(it, ru);
   };
 
   for (const lessonId of state.completedLessons) {
