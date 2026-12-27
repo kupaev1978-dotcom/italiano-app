@@ -70,7 +70,7 @@ window.LESSONS["a1-u1-l2"] = {
         "Если сомневаешься, проверь форму noi: у глаголов на -isc- в noi всё равно будет обычный хвост -iamo, без -isc-."
       ],
       mistakes: [
-        "Не путай regolare -IRE и -isc- -IRE: dormire —Regular: dormo, dormi, dorme, dormiamo, dormite, dormono. capire — -isc-: capisco, capisci, capisce, capiamo, capite, capiscono.",
+        "Не путай обычные глаголы на -IRE и глаголы с -isc-: dormire — dormo, dormi, dorme, dormiamo, dormite, dormono. capire — capisco, capisci, capisce, capiamo, capite, capiscono.",
         "Не добавляй -isc- туда, где его нет: *preferisciamo — ошибка."
       ],
       examples: [
@@ -151,7 +151,7 @@ window.LESSONS["a1-u1-l2"] = {
       type: "gap",
       question: "Вставь правильную форму",
       sentence: "Voi ___ il caffè.",
-      options: ["preferite", "preferite", "preferiscono", "preferisco"],
+      options: ["preferite", "preferisci", "preferiscono", "preferisco"],
       answer: "preferite",
       hint: "Для voi у глаголов на -ISC- окончание -ite, без -isc-.",
       explain: "Voi preferite il caffè — вы предпочитаете кофе."
@@ -183,7 +183,7 @@ window.LESSONS["a1-u1-l2"] = {
     },
     {
       type: "choice",
-      question: "Какой глагол NOT относится к -isc- в presente?",
+      question: "Какой глагол НЕ относится к -isc- в presente?",
       options: ["capire", "finire", "dormire", "preferire"],
       answer: "dormire",
       hint: "Dormire — обычный -IRE: dormo, dormi, dorme, dormiamo, dormite, dormono.",

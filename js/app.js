@@ -45,6 +45,10 @@ function yesterdayISO() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+function hasActiveStreak() {
+  return state.lastActiveDate === todayISO() || state.lastActiveDate === yesterdayISO();
+}
+
 function markActivity() {
   const today = todayISO();
 
@@ -114,6 +118,10 @@ function isLessonUnlocked(id) {
     return true;
   }
 
+  if (state.completedLessons.includes(id)) {
+    return true;
+  }
+
   const previousId = getPreviousExistingLessonId(id);
 
   if (!previousId) {
@@ -151,22 +159,38 @@ function escapeHtml(text) {
 function normalize(text) {
   return String(text || '')
     .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .trim()
     .replace(/[.,!?;:«»"'’‘]/g, '')
     .replace(/\s+/g, ' ');
 }
 
+function splitGapAnswer(answer) {
+  return String(answer || '').split(/\s*\/\s*/);
+}
+
 function gapPlainText(sentence, answer) {
-  return String(sentence || '').replace('___', String(answer || ''));
+  const parts = splitGapAnswer(answer);
+  let index = 0;
+
+  return String(sentence || '').replace(/___/g, function () {
+    const part = parts[index++];
+    return part ? part : '___';
+  });
 }
 
 function renderGapSentence(sentence, answer) {
   const safeSentence = escapeHtml(sentence || '');
-  const replacement = answer
-    ? `<span class="gap-filled">${escapeHtml(answer)}</span>`
-    : '<span class="gap-blank">___</span>';
+  const parts = splitGapAnswer(answer);
+  let index = 0;
 
-  return safeSentence.replace('___', replacement);
+  return safeSentence.replace(/___/g, function () {
+    const part = parts[index++];
+    return part
+      ? `<span class="gap-filled">${escapeHtml(part)}</span>`
+      : '<span class="gap-blank">___</span>';
+  });
 }
 
 function renderTable(table) {
@@ -415,7 +439,13 @@ function theoryItemToHtml(item) {
 
 function pushHistoryLesson(id) {
   try {
-    history.pushState({ page: 'lesson', lessonId: id }, '');
+    const entry = { page: 'lesson', lessonId: id };
+
+    if (history.state && history.state.page === 'lesson') {
+      history.replaceState(entry, '');
+    } else {
+      history.pushState(entry, '');
+    }
   } catch (e) {
     // ignore
   }
@@ -544,13 +574,15 @@ function renderHome() {
   }
 
   const lessons = getAllLessons();
+  const completedCount = lessons.filter(lesson => state.completedLessons.includes(lesson.id)).length;
+  const streak = hasActiveStreak() ? state.streak : 0;
 
   app.innerHTML = `
     <div class="container">
       <div class="topbar">
         <div class="stat">⚡ ${state.xp} XP</div>
-        <div class="stat">🔥 ${state.streak} дн.</div>
-        <div class="stat">✅ ${state.completedLessons.length}/${lessons.length}</div>
+        <div class="stat">🔥 ${streak} дн.</div>
+        <div class="stat">✅ ${completedCount}/${lessons.length}</div>
       </div>
 
       <div class="card">
@@ -759,6 +791,7 @@ function renderExercise() {
         spellcheck="false"
         placeholder="${escapeHtml(ex.placeholder || 'Напиши по-итальянски')}"
         value="${escapeHtml(lessonState.answer)}"
+        ${lessonState.feedback ? 'disabled' : ''}
       >
     `;
   }
@@ -767,12 +800,12 @@ function renderExercise() {
     const chips = lessonState.buildIndexes.length
       ? lessonState.buildIndexes.map((wordIndex, position) => `
           <button type="button" class="chip" data-build-remove="${position}">
-            ${escapeHtml(ex.words[wordIndex])}
+            ${escapeHtml(lessonState.buildWords[wordIndex])}
           </button>
         `).join('')
       : '<span class="muted">Нажимай на слова ниже</span>';
 
-    const bank = ex.words.map((word, index) => {
+    const bank = lessonState.buildWords.map((word, index) => {
       const used = lessonState.buildIndexes.includes(index);
 
       return `
@@ -829,6 +862,7 @@ function renderExercise() {
           spellcheck="false"
           placeholder="${escapeHtml(ex.placeholder || 'Вставь пропущенное слово')}"
           value="${escapeHtml(lessonState.answer)}"
+          ${lessonState.feedback ? 'disabled' : ''}
         >
       `;
     }
@@ -862,6 +896,7 @@ function renderExercise() {
           spellcheck="false"
           placeholder="${escapeHtml(ex.placeholder || 'Впиши ответ')}"
           value="${escapeHtml(lessonState.answer)}"
+          ${lessonState.feedback ? 'disabled' : ''}
         >
       `;
     }
@@ -981,15 +1016,15 @@ function renderMatchExercise(ex) {
 
   const m = lessonState.match;
 
-  const leftHtml = ex.pairs.map(pair => {
-    const matched = m.matched[pair.left];
-    const selected = m.selectedLeft === pair.left;
+  const leftHtml = ex.pairs.map((pair, index) => {
+    const matched = Boolean(m.matched[index]);
+    const selected = m.selectedLeft === index;
 
     return `
       <button
         type="button"
         class="option match-left ${matched ? 'matched' : ''} ${selected ? 'selected' : ''}"
-        data-match-left="${escapeHtml(pair.left)}"
+        data-match-left="${index}"
         ${matched ? 'disabled' : ''}
       >
         ${escapeHtml(pair.left)}
@@ -997,17 +1032,17 @@ function renderMatchExercise(ex) {
     `;
   }).join('');
 
-  const rightHtml = m.right.map(right => {
-    const used = Object.values(m.matched).includes(right);
+  const rightHtml = m.right.map(item => {
+    const used = Boolean(m.matched[item.pairIndex]);
 
     return `
       <button
         type="button"
         class="option match-right ${used ? 'matched' : ''}"
-        data-match-right="${escapeHtml(right)}"
+        data-match-right="${item.pairIndex}"
         ${used ? 'disabled' : ''}
       >
-        ${escapeHtml(right)}
+        ${escapeHtml(item.text)}
       </button>
     `;
   }).join('');
@@ -1145,19 +1180,21 @@ function bindLesson() {
 
   document.querySelectorAll('[data-match-left]').forEach(button => {
     button.addEventListener('click', () => {
-      lessonState.match.selectedLeft = button.dataset.matchLeft;
+      if (lessonState.feedback) return;
+      lessonState.match.selectedLeft = Number(button.dataset.matchLeft);
       render();
     });
   });
 
   document.querySelectorAll('[data-match-right]').forEach(button => {
     button.addEventListener('click', () => {
-      handleMatchRight(button.dataset.matchRight);
+      handleMatchRight(Number(button.dataset.matchRight));
     });
   });
 
   document.querySelectorAll('[data-error-token]').forEach(button => {
     button.addEventListener('click', () => {
+      if (lessonState.feedback) return;
       lessonState.answer = button.dataset.errorToken;
       render();
     });
@@ -1174,8 +1211,9 @@ function bindLesson() {
   }
 }
 
-function handleMatchRight(right) {
-  if (!lessonState.match || !lessonState.match.selectedLeft) {
+function handleMatchRight(pairIndex) {
+  if (lessonState.feedback) return;
+  if (!lessonState.match || lessonState.match.selectedLeft === null) {
     return;
   }
 
@@ -1186,16 +1224,9 @@ function handleMatchRight(right) {
   }
 
   const selectedLeft = lessonState.match.selectedLeft;
-  const pair = ex.pairs.find(item => item.left === selectedLeft);
 
-  if (!pair) {
-    lessonState.match.selectedLeft = null;
-    render();
-    return;
-  }
-
-  if (pair.right === right) {
-    lessonState.match.matched[selectedLeft] = right;
+  if (selectedLeft === pairIndex) {
+    lessonState.match.matched[selectedLeft] = true;
     lessonState.match.selectedLeft = null;
 
     if (Object.keys(lessonState.match.matched).length === ex.pairs.length) {
@@ -1272,6 +1303,7 @@ function startLesson(id, push) {
     feedback: null,
     answer: '',
     buildIndexes: [],
+    buildWords: [],
     currentOptions: [],
     match: null,
     hintShown: false
@@ -1319,6 +1351,7 @@ function loadExercise() {
   lessonState.feedback = null;
   lessonState.answer = '';
   lessonState.buildIndexes = [];
+  lessonState.buildWords = ex.type === 'build' ? shuffle(ex.words || []) : [];
   lessonState.match = null;
   lessonState.hintShown = false;
 
@@ -1337,7 +1370,10 @@ function loadExercise() {
 
   if (ex.type === 'match') {
     lessonState.match = {
-      right: shuffle((ex.pairs || []).map(pair => pair.right)),
+      right: shuffle((ex.pairs || []).map((pair, index) => ({
+        text: pair.right,
+        pairIndex: index
+      }))),
       matched: {},
       selectedLeft: null
     };
@@ -1345,16 +1381,19 @@ function loadExercise() {
 }
 
 function chooseOption(option) {
+  if (!lessonState || lessonState.feedback) return;
   lessonState.answer = option;
   render();
 }
 
 function addBuildWord(index) {
+  if (!lessonState || lessonState.feedback) return;
   lessonState.buildIndexes.push(index);
   render();
 }
 
 function removeBuildWord(position) {
+  if (!lessonState || lessonState.feedback) return;
   lessonState.buildIndexes.splice(position, 1);
   render();
 }
@@ -1392,7 +1431,7 @@ function getCurrentUserAnswer() {
 
   if (ex.type === 'build') {
     return lessonState.buildIndexes
-      .map(index => ex.words[index])
+      .map(index => lessonState.buildWords[index])
       .join(' ');
   }
 
@@ -1400,6 +1439,8 @@ function getCurrentUserAnswer() {
 }
 
 function checkAnswer() {
+  if (!currentLesson || !lessonState || lessonState.feedback) return;
+
   const ex = currentLesson.exercises[lessonState.exerciseIndex];
 
   if (!ex) return;
@@ -1719,7 +1760,7 @@ function renderFailed() {
 function bindFailed() {
   const homeButton = document.querySelector('[data-home]');
   if (homeButton) {
-    homeButton.addEventListener('click', goHome);
+    homeButton.addEventListener('click', goBackToHome);
   }
 
   const retryButton = document.querySelector('[data-retry]');
@@ -1731,6 +1772,14 @@ function bindFailed() {
 }
 
 function goHome() {
+  try {
+    if (history.state && history.state.page === 'lesson') {
+      history.replaceState(null, '');
+    }
+  } catch (e) {
+    // ignore
+  }
+
   view = { name: 'home' };
   render();
 }

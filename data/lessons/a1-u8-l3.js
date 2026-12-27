@@ -43,7 +43,7 @@ window.LESSONS["a1-u8-l3"] = {
         "Запомни топ-10: fatto, detto, scritto, letto, preso, messo, visto, aperto, chiuso, rotto."
       ],
       mistakes: [
-        "Не говори *faced, *facuto, *fadetto. Правильно: fatto.",
+        "Не говори *facuto, *fadetto. Правильно: fatto.",
         "Не говори *scrivuto. Правильно: scritto.",
         "Не говори *veduto. Правильно: visto."
       ],
@@ -81,7 +81,7 @@ window.LESSONS["a1-u8-l3"] = {
       },
       tips: [
         "Секрет: prendere часто означает «брать», «саждаться на транспорт», «покупать» в разговорной речи.",
-        "Perdere может значить «терять» и «проигрывать»: ho perso le chiavi / ho la partita."
+        "Perdere может значить «терять» и «проигрывать»: ho perso le chiavi / ho perso la partita."
       ],
       mistakes: [
         "Не говори *ho preso il autobus без артикля. Лучше: ho preso l'autobus.",

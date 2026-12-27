@@ -8,7 +8,7 @@ window.LESSONS["a2-u1-l1"] = {
   theory: [
     {
       title: "Che cos'e l'imperfetto?",
-      summary: "L'imperfetto describe il passato come sfondo: abitudini, stati, descrizioni e azioni senza un inizio o una fine precisi. Per il russo e vicino a «я говорил / я бывал / я обычно делал», а не к одноразовому «я поговорил».",
+      summary: "L'imperfetto descrive il passato come sfondo: abitudini, stati, descrizioni e azioni senza un inizio o una fine precisi. Per il russo è vicino a «я говорил / я бывал / я обычно делал», а не к одноразовому «я поговорил».",
       rule: [
         "Imperfetto regolare si forma togliendo -are, -ere, -ire e aggiungendo le desinenze dell'imperfetto.",
         "-ARE -> -avo, -avi, -ava, -avamo, -avate, -avano.",
@@ -30,16 +30,16 @@ window.LESSONS["a2-u1-l1"] = {
         ]
       },
       tips: [
-        "Secreto: le desinenze sono quasi regolari per tutti. Impara bene -avo / -evo / -ivo per io, e il resto segue lo schema.",
-        "Secreto: l'imperfetto non indica un'azione conclusa. Per un evento puntuale serve il passato prossimo (lo vedremo in A2-U2)."
+        "Segreto: le desinenze sono quasi regolari per tutti. Impara bene -avo / -evo / -ivo per io, e il resto segue lo schema.",
+        "Segreto: l'imperfetto non indica un'azione conclusa. Per un evento puntuale serve il passato prossimo (lo vedremo in A2-U2)."
       ],
       mistakes: [
         "Non dire *io parlavo ieri sera una volta sola se intendi un evento finito; meglio ho parlato. Ma per un'abitudine: da ragazzo parlavo poco.",
         "Non confondere *parlai (passato remoto, non A2) con parlavo (imperfetto).",
-        "Non dimenticare la desinenza: *io parla e sbagliato, serve parlavo."
+        "Non dimenticare la desinenza: *io parla è sbagliato, serve parlavo."
       ],
       examples: [
-        { it: "Da piccolo giocavo sempre in giardino.", ru: "Da pequeño yo siempre jugaba en el jardin." },
+        { it: "Da piccolo giocavo sempre in giardino.", ru: "В детстве я всегда играл в саду." },
         { it: "Lei parlava italiano molto bene.", ru: "Она говорила по-итальянски очень хорошо." },
         { it: "Noi credevamo nelle favole.", ru: "Мы верили в сказки." },
         { it: "Loro dormivano fino a tardi.", ru: "Они спали допоздна." }
@@ -71,12 +71,12 @@ window.LESSONS["a2-u1-l1"] = {
         ]
       },
       tips: [
-        "Secreto: mangio / beve / guardo al presente diventano mangiavo / bevevo / guardavo all'imperfetto. Nota la -i- in mangiavo e la -v- in bevevo.",
-        "Secreto: abitare e vivere sono quasi sinonimi qui: abitavo a Roma / vivevo a Roma."
+        "Segreto: mangio / beve / guardo al presente diventano mangiavo / bevevo / guardavo all'imperfetto. Nota la -i- in mangiavo e la -v- in bevevo.",
+        "Segreto: abitare e vivere sono quasi sinonimi qui: abitavo a Roma / vivevo a Roma."
       ],
       mistakes: [
-        "Non dire *mangiavo con la -gi- persa: e mangiavo, non *magiavo.",
-        "Non dire *abitavo a con citta sbagliata: abitavo a Roma, abitavo in Italia.",
+        "Non dire *mangiavo con la -gi- persa: è mangiavo, non *magiavo.",
+        "Non confondere a (с городом: abitavo a Roma) и in (со страной: abitavo in Italia).",
         "Non usare il presente per un'abitudine passata: *lavoro in fabbrica da ragazzo -> lavoravo."
       ],
       examples: [

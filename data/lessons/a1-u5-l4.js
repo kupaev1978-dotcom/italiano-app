@@ -2,7 +2,7 @@ window.LESSONS = window.LESSONS || {};
 
 window.LESSONS["a1-u5-l4"] = {
   id: "a1-u5-l4",
-  title: "Avverbii di frequenza: всегда, часто, иногда, никогда",
+  title: "Avverbi di frequenza: sempre, spesso, a volte, mai",
   level: "A1",
   xp: 35,
   theory: [
@@ -184,7 +184,7 @@ window.LESSONS["a1-u5-l4"] = {
         "Colazione di solito faccio alle sette."
       ],
       answer: "Di solito faccio colazione alle sette.",
-      hint: "DiUsually часто ставят в начало или перед глаголом.",
+      hint: "Di solito часто ставят в начало или перед глаголом.",
       explain: "Di solito faccio colazione alle sette — обычно я завтракаю в семь."
     },
     {

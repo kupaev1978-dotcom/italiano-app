@@ -26,8 +26,8 @@ window.LESSONS["a2-u3-l2"] = {
         ]
       },
       tips: [
-        "Secreto: pensa al pronome come a un piccolo blocco che si attacca prima del verbo: lo vedo, non lo vedo, lo vedi?",
-        "Secreto: con elisione, lo + ho diventa l'ho, la + ho diventa l'ho."
+        "Segreto: pensa al pronome come a un piccolo blocco che si attacca prima del verbo: lo vedo, non lo vedo, lo vedi?",
+        "Segreto: con elisione, lo + ho diventa l'ho, la + ho diventa l'ho."
       ],
       mistakes: [
         "Non dire *Vedo lo. Corretto: Lo vedo.",
@@ -65,8 +65,8 @@ window.LESSONS["a2-u3-l2"] = {
         ]
       },
       tips: [
-        "Secreto: con l'infinito il pronome finisce attaccato alla parola: vedere + lo -> vederlo.",
-        "Secreto: nel passato prossimo, prima controlla il pronome, poi scegli l'ausiliare: lo/la -> l'ho; li/le -> li ho / le ho."
+        "Segreto: con l'infinito il pronome finisce attaccato alla parola: vedere + lo -> vederlo.",
+        "Segreto: nel passato prossimo, prima controlla il pronome, poi scegli l'ausiliare: lo/la -> l'ho; li/le -> li ho / le ho."
       ],
       mistakes: [
         "Non dire *Voglio vedere lo. Corretto: Voglio vederlo.",

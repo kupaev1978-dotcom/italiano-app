@@ -27,8 +27,8 @@ window.LESSONS["a2-u1-l5"] = {
         ]
       },
       tips: [
-        "Secreto: prima / una volta / da giovane chiedono imperfetto; adesso / ora / oggi chiedono presente.",
-        "Secreto: il verbo piacere al passato: non mi piaceva (singolare) / non mi piacevano (plurale)."
+        "Segreto: prima / una volta / da giovane chiedono imperfetto; adesso / ora / oggi chiedono presente.",
+        "Segreto: il verbo piacere al passato: non mi piaceva (singolare) / non mi piacevano (plurale)."
       ],
       mistakes: [
         "Non dire *prima vivo in campagna. Corretto: prima abitavo.",
@@ -62,8 +62,8 @@ window.LESSONS["a2-u1-l5"] = {
         ]
       },
       tips: [
-        "Secreto: guarda la cosa dopo piaceva/piacciono: singolare -> -va, plurale -> -vano.",
-        "Secreto: mancare al passato = «я скучал по»: mi mancavano gli amici."
+        "Segreto: guarda la cosa dopo piaceva/piacciono: singolare -> -va, plurale -> -vano.",
+        "Segreto: mancare al passato = «я скучал по»: mi mancavano gli amici."
       ],
       mistakes: [
         "Non dire *mi piaceva i film. Corretto: mi piacevano i film.",

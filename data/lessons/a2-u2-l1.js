@@ -26,8 +26,8 @@ window.LESSONS["a2-u2-l1"] = {
         ]
       },
       tips: [
-        "Secreto: immagina una linea del tempo. L'imperfetto e una nuvola sopra la linea (durata, sfondo). Il passato prossimo e un punto sulla linea (evento).",
-        "Secreto: lo stesso verbo cambia senso: leggevo = stavo leggendo / ero solito leggere; ho letto = ho finito di leggere."
+        "Segreto: immagina una linea del tempo. L'imperfetto e una nuvola sopra la linea (durata, sfondo). Il passato prossimo e un punto sulla linea (evento).",
+        "Segreto: lo stesso verbo cambia senso: leggevo = stavo leggendo / ero solito leggere; ho letto = ho finito di leggere."
       ],
       mistakes: [
         "Non usare il passato prossimo per un'abitudine lunga: *da bambino ho giocato sempre -> da bambino giocavo sempre.",
@@ -62,12 +62,12 @@ window.LESSONS["a2-u2-l1"] = {
         ]
       },
       tips: [
-        "Secreto: gli stati (essere, avere, sembrare, piacere, volere, sapere) quasi sempre vanno all'imperfetto per descrivere un periodo: ero stanco, avevo fame, mi piaceva.",
-        "Secreto: le sequenze di azioni compiute vanno al passato prossimo: sono entrato, ho salutato, mi sono seduto."
+        "Segreto: gli stati (essere, avere, sembrare, piacere, volere, sapere) quasi sempre vanno all'imperfetto per descrivere un periodo: ero stanco, avevo fame, mi piaceva.",
+        "Segreto: le sequenze di azioni compiute vanno al passato prossimo: sono entrato, ho salutato, mi sono seduto."
       ],
       mistakes: [
         "Non dire *ero andato per un evento singolo; corretto: sono andato. (andare vuole essere, ma il tempo dipende dal senso)",
-        "Non confondere l'ausiliare con il tempo: l'imperfetto di andare e andavo, il passato prossimo e sono andato.",
+        "Non confondere l'ausiliare con il tempo: l'imperfetto di andare è andavo, il passato prossimo è sono andato.",
         "Non usare il passato prossimo per un'emozione duratura: *ho avuto paura tutta la sera (se intendi uno stato) -> avevo paura tutta la sera."
       ],
       examples: [
@@ -120,11 +120,11 @@ window.LESSONS["a2-u2-l1"] = {
       type: "match",
       question: "Collega domanda e tempo della risposta",
       pairs: [
-        { left: "Com'era la casa?", right: "imperfetto" },
-        { left: "Cosa hai fatto ieri?", right: "passato prossimo" },
-        { left: "Cosa facevi di solito?", right: "imperfetto" },
-        { left: "Cosa è successo?", right: "passato prossimo" },
-        { left: "Eri contento?", right: "imperfetto" }
+        { left: "Com'era la casa?", right: "descrizione: imperfetto" },
+        { left: "Cosa hai fatto ieri?", right: "evento: passato prossimo" },
+        { left: "Cosa facevi di solito?", right: "abitudine: imperfetto" },
+        { left: "Cosa è successo?", right: "fatto puntuale: passato prossimo" },
+        { left: "Eri contento?", right: "stato: imperfetto" }
       ],
       explain: "Descrizione e abitudine -> imperfetto; evento -> passato prossimo.",
       explainWrong: "Coppia sbagliata. Ricorda: com'era / di solito / stato -> imperfetto; cosa hai fatto / è successo -> passato prossimo."
@@ -152,7 +152,7 @@ window.LESSONS["a2-u2-l1"] = {
       options: [
         "Studiavo e ascoltavo musica.",
         "Ho studiato e ho ascoltato musica ieri.",
-        "Studiero e ascoltero musica.",
+        "Studierò e ascolterò musica.",
         "Studio e ascolto musica."
       ],
       answer: "Studiavo e ascoltavo musica.",
@@ -187,7 +187,7 @@ window.LESSONS["a2-u2-l1"] = {
       options: [
         "Sono entrato, ho salutato e mi sono seduto.",
         "Entravo, salutavo e mi sedevo.",
-        "Entrero, saluterò e mi siederò.",
+        "Entrerò, saluterò e mi siederò.",
         "Entro, saluto e mi siedo."
       ],
       answer: "Sono entrato, ho salutato e mi sono seduto.",

@@ -64,10 +64,9 @@ window.LESSONS["a0-u3-l5"] = {
         { left: "un", right: "libro" },
         { left: "uno", right: "studente" },
         { left: "una", right: "casa" },
-        { left: "un'", right: "amica" },
-        { left: "un", right: "amico" }
+        { left: "un'", right: "amica" }
       ],
-      explain: "Помни: un amico без апострофа, un'amica с апострофом."
+      explain: "Запомни: un libro, uno studente, una casa, un'amica. Апостроф у un' бывает только перед женским словом на гласную."
     },
     {
       type: "gap",

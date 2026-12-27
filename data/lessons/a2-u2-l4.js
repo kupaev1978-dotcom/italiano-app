@@ -27,8 +27,8 @@ window.LESSONS["a2-u2-l4"] = {
         ]
       },
       tips: [
-        "Secreto: all'inizio e alla fine spesso incorniciano lo stato (imperfetto): All'inizio ero calmo. Alla fine ero esausto.",
-        "Secreto: poi e all'improvviso di solito introducono eventi (passato prossimo): Poi e arrivato il capo."
+        "Segreto: all'inizio e alla fine spesso incorniciano lo stato (imperfetto): All'inizio ero calmo. Alla fine ero esausto.",
+        "Segreto: poi e all'improvviso di solito introducono eventi (passato prossimo): Poi è arrivato il capo."
       ],
       mistakes: [
         "Non usare i marcatori a caso: ogni marcatore ha una posizione nella struttura.",
@@ -38,11 +38,11 @@ window.LESSONS["a2-u2-l4"] = {
       examples: [
         { it: "All'inizio non capivo niente, poi ho capito tutto.", ru: "Сначала я ничего не понимал, потом понял всё." },
         { it: "Intanto il tempo peggiorava e alla fine siamo tornati.", ru: "Тем временем погода ухудшалась, и в конце мы вернулись." },
-        { it: "All'improvviso si e spenta la luce.", ru: "Внезапно свет погас." }
+        { it: "All'improvviso si è spenta la luce.", ru: "Внезапно свет погас." }
       ]
     },
     {
-      title: "Il каркас del racconto",
+      title: "La struttura del racconto",
       summary: "Un racconto chiaro ha cinque parti: sfondo iniziale, evento scatenante, sviluppi, momento di tensione, conclusione. Lo sfondo e la conclusione usano l'imperfetto per gli stati; gli sviluppi usano il passato prossimo per i fatti.",
       rule: [
         "1. Sfondo iniziale (imperfetto): Era sabato, pioveva e io ero a casa.",
@@ -55,15 +55,15 @@ window.LESSONS["a2-u2-l4"] = {
         headers: ["Parte", "Tempo dominante", "Esempio"],
         rows: [
           ["sfondo", "imperfetto", "Faceva freddo."],
-          ["evento scatenante", "passato prossimo", "E arrivata una mail."],
+          ["evento scatenante", "passato prossimo", "È arrivata una mail."],
           ["sviluppi", "passato prossimo", "Ho risposto, ho chiamato, ho deciso."],
           ["stato durante", "imperfetto", "Ero indeciso."],
           ["conclusione", "imperfetto", "Alla fine ero sollevato."]
         ]
       },
       tips: [
-        "Secreto: alterna sfondo e azione. Troppi eventi di fila stancano; troppo sfondo rallenta.",
-        "Secreto: la conclusione con un aggettivo all'imperfetto (ero contento / ero deluso) chiude bene il cerchio emotivo."
+        "Segreto: alterna sfondo e azione. Troppi eventi di fila stancano; troppo sfondo rallenta.",
+        "Segreto: la conclusione con un aggettivo all'imperfetto (ero contento / ero deluso) chiude bene il cerchio emotivo."
       ],
       mistakes: [
         "Non raccontare solo eventi senza sfondo: manca l'atmosfera.",
@@ -75,8 +75,8 @@ window.LESSONS["a2-u2-l4"] = {
         { it: "All'inizio ero nervoso, poi mi sono calmato e alla fine ero felice.", ru: "Сначала я нервничал, потом успокоился и в конце был счастлив." }
       ],
       dialog: [
-        { who: "Anna", text: "Com'e andata la giornata?", ru: "Как прошёл день?" },
-        { who: "Marco", text: "Strana. All'inizio pioveva e ero a casa. Poi ho ricevuto una chiamata e sono uscito. Alla fine ero bagnato ma contento.", ru: "Странный. Сначала шёл дождь, и я был дома. Потом мне позвонили, и я вышел. В конце я был мокрый, но довольный." }
+        { who: "Anna", text: "Com'è andata la giornata?", ru: "Как прошёл день?" },
+        { who: "Marco", text: "Strana. All'inizio pioveva ed ero a casa. Poi ho ricevuto una chiamata e sono uscito. Alla fine ero bagnato ma contento.", ru: "Странный. Сначала шёл дождь, и я был дома. Потом мне позвонили, и я вышел. В конце я был мокрый, но довольный." }
       ]
     }
   ],
@@ -92,7 +92,7 @@ window.LESSONS["a2-u2-l4"] = {
     {
       type: "gap",
       question: "Completa con il marcatore giusto",
-      sentence: "___ ero tranquillo, poi e arrivato il capo.",
+      sentence: "___ ero tranquillo, poi è arrivato il capo.",
       options: ["All'inizio", "Alla fine", "Intanto", "Appena"],
       answer: "All'inizio",
       hint: "Apertura del racconto -> all'inizio.",
@@ -138,7 +138,7 @@ window.LESSONS["a2-u2-l4"] = {
       options: [
         "All'inizio pioveva, poi ho preso l'ombrello e alla fine ero asciutto.",
         "Pioveva ombrello asciutto.",
-        "Piovera poi prendo e alla fine saro asciutto.",
+        "Pioverà poi prendo e alla fine sarò asciutto.",
         "Piove poi prendo e alla fine sono asciutto."
       ],
       answer: "All'inizio pioveva, poi ho preso l'ombrello e alla fine ero asciutto.",
@@ -149,11 +149,11 @@ window.LESSONS["a2-u2-l4"] = {
       type: "match",
       question: "Collega parte del racconto e tempo",
       pairs: [
-        { left: "sfondo iniziale", right: "imperfetto" },
-        { left: "evento scatenante", right: "passato prossimo" },
-        { left: "sviluppi", right: "passato prossimo" },
-        { left: "stato durante", right: "imperfetto" },
-        { left: "conclusione emotiva", right: "imperfetto" }
+        { left: "sfondo iniziale", right: "descrive: imperfetto" },
+        { left: "evento scatenante", right: "accade: passato prossimo" },
+        { left: "sviluppi", right: "azioni finite: passato prossimo" },
+        { left: "stato durante", right: "come era: imperfetto" },
+        { left: "conclusione emotiva", right: "emozione: imperfetto" }
       ],
       explain: "Sfondo e stati all'imperfetto; fatti e svolte al passato prossimo.",
       explainWrong: "Coppia sbagliata. Ricorda: descrizione/stato -> imperfetto; evento -> passato prossimo."

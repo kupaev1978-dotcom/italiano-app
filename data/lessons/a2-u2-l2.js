@@ -8,12 +8,12 @@ window.LESSONS["a2-u2-l2"] = {
   theory: [
     {
       title: "La struttura del racconto",
-      summary: "In un racconto il passato ha due livelli. Il primo livello e lo sfondo: chi c'era, com'era il tempo, cosa stavano facendo le persone. Il secondo livello e l'evento principale: cio che interrompe o fa avanzare la storia. Lo sfondo va all'imperfetto, l'evento al passato prossimo.",
+      summary: "In un racconto il passato ha due livelli. Il primo livello è lo sfondo: chi c'era, com'era il tempo, cosa stavano facendo le persone. Il secondo livello è l'evento principale: ciò che interrompe o fa avanzare la storia. Lo sfondo va all'imperfetto, l'evento al passato prossimo.",
       rule: [
         "Sfondo (imperfetto): ero a casa, pioveva, dormivo, la luce era accesa.",
-        "Evento (passato prossimo): ha squillato il telefono, e arrivato Marco, ho aperto la porta.",
+        "Evento (passato prossimo): ha squillato il telefono, è arrivato Marco, ho aperto la porta.",
         "Dormivo quando il telefono ha squillato.",
-        "Pioveva, cosi sono rimasto a casa.",
+        "Pioveva, così sono rimasto a casa.",
         "Camminavo per il centro e ho incontrato Anna."
       ],
       table: {
@@ -22,20 +22,20 @@ window.LESSONS["a2-u2-l2"] = {
           ["sfondo", "imperfetto", "ambienta la scena", "Era notte e pioveva."],
           ["evento", "passato prossimo", "fa accadere qualcosa", "Ha bussato alla porta."],
           ["stato", "imperfetto", "descrive emozioni", "Avevo paura."],
-          ["azione improvvisa", "passato prossimo", "rompe la calma", "Si e spenta la luce."]
+          ["azione improvvisa", "passato prossimo", "rompe la calma", "Si è spenta la luce."]
         ]
       },
       tips: [
-        "Secreto: pensa al cinema. L'imperfetto e la fotografia fissa della scena (pioggia, volto, stanza). Il passato prossimo e l'azione che rompe l'inquadratura.",
-        "Secreto: la parola quando spesso unisce i due livelli: sfondo all'imperfetto + evento al passato prossimo."
+        "Segreto: pensa al cinema. L'imperfetto e la fotografia fissa della scena (pioggia, volto, stanza). Il passato prossimo e l'azione che rompe l'inquadratura.",
+        "Segreto: la parola quando spesso unisce i due livelli: sfondo all'imperfetto + evento al passato prossimo."
       ],
       mistakes: [
-        "Non mettere l'evento all'imperfetto: *quando il telefono squillava (se e un fatto singolo) -> quando il telefono ha squillato.",
+        "Non mettere l'evento all'imperfetto: *quando il telefono squillava (se è un fatto singolo) -> quando il telefono ha squillato.",
         "Non mettere lo sfondo al passato prossimo: *era notte e ha piovuto (se la pioggia dura) -> era notte e pioveva.",
         "Non confondere l'azione in corso con quella conclusa: guardavo (in corso) vs ho guardato (finito)."
       ],
       examples: [
-        { it: "Leggevo tranquillo quando e entrato mio fratello.", ru: "Я спокойно читал, когда вошёл брат." },
+        { it: "Leggevo tranquillo quando è entrato mio fratello.", ru: "Я спокойно читал, когда вошёл брат." },
         { it: "La neve cadeva e i bambini giocavano in giardino.", ru: "Снег падал, и дети играли в саду." },
         { it: "Guidavo verso casa quando ho visto un incidente.", ru: "Я ехал домой, когда увидел аварию." }
       ]
@@ -61,16 +61,16 @@ window.LESSONS["a2-u2-l2"] = {
         ]
       },
       tips: [
-        "Secreto: accumula 2-3 frasi di sfondo all'imperfetto prima dell'evento. Cosi il lettore entra nella scena.",
-        "Secreto: l'evento principale di solito e una frase corta al passato prossimo: e arrivato, ho visto, ha squillato."
+        "Segreto: accumula 2-3 frasi di sfondo all'imperfetto prima dell'evento. Così il lettore entra nella scena.",
+        "Segreto: l'evento principale di solito è una frase corta al passato prossimo: è arrivato, ho visto, ha squillato."
       ],
       mistakes: [
         "Non iniziare il racconto con eventi al passato prossimo senza sfondo: suona brusco.",
         "Non passare allo stato al passato prossimo: *ho avuto fame (se descrivi il periodo) -> avevo fame.",
-        "Non mescolare i livelli a caso: scegli cosa e cornice e cosa e azione."
+        "Non mescolare i livelli a caso: scegli cosa è cornice e cosa è azione."
       ],
       examples: [
-        { it: "Il sole tramontava e il mare era calmo. Poi e arrivata una barca.", ru: "Солнце садилось, и море было спокойным. Потом пришла лодка." },
+        { it: "Il sole tramontava e il mare era calmo. Poi è arrivata una barca.", ru: "Солнце садилось, и море было спокойным. Потом пришла лодка." },
         { it: "Ero in cucina e preparavo la cena. Ho sentito la porta.", ru: "Я был на кухне и готовил ужин. Я услышал дверь." }
       ],
       dialog: [
@@ -117,11 +117,11 @@ window.LESSONS["a2-u2-l2"] = {
       type: "match",
       question: "Collega frase e funzione",
       pairs: [
-        { left: "La luce era accesa.", right: "sfondo" },
-        { left: "E entrato Luca.", right: "evento" },
-        { left: "Avevo sonno.", right: "stato" },
-        { left: "Ho aperto la finestra.", right: "evento" },
-        { left: "C'erano molti libri.", right: "sfondo" }
+        { left: "La luce era accesa.", right: "sfondo (imperfetto)" },
+        { left: "È entrato Luca.", right: "evento (passato prossimo)" },
+        { left: "Avevo sonno.", right: "stato (imperfetto)" },
+        { left: "Ho aperto la finestra.", right: "azione conclusa (passato prossimo)" },
+        { left: "C'erano molti libri.", right: "descrizione (imperfetto)" }
       ],
       explain: "Sfondo e stato all'imperfetto; azioni compiute al passato prossimo.",
       explainWrong: "Coppia sbagliata. Ricorda: descrizione/stato -> imperfetto; azione finita -> passato prossimo."
@@ -152,7 +152,7 @@ window.LESSONS["a2-u2-l2"] = {
         "Ero a casa, guardavo la TV quando ha chiamato Marco.",
         "Sono stato a casa, ho guardato la TV quando Marco ha chiamato.",
         "Sto a casa, guardo la TV quando Marco chiama.",
-        "Saro a casa, guardero la TV quando Marco chiamera."
+        "Sarò a casa, guarderò la TV quando Marco chiamerà."
       ],
       answer: "Ero a casa, guardavo la TV quando ha chiamato Marco.",
       hint: "Sfondo all'imperfetto + evento al passato prossimo.",
@@ -182,16 +182,16 @@ window.LESSONS["a2-u2-l2"] = {
     },
     {
       type: "choice",
-      question: "Quale coppia e corretta per sfondo + evento?",
+      question: "Quale coppia è corretta per sfondo + evento?",
       options: [
-        "Leggevo quando e entrato mio fratello.",
+        "Leggevo quando è entrato mio fratello.",
         "Ho letto quando entrava mio fratello.",
-        "Leggero quando sara entrato mio fratello.",
+        "Leggerò quando sarà entrato mio fratello.",
         "Leggo quando entra mio fratello."
       ],
-      answer: "Leggevo quando e entrato mio fratello.",
+      answer: "Leggevo quando è entrato mio fratello.",
       hint: "Sfondo imperfetto + evento passato prossimo.",
-      explain: "Leggevo quando e entrato mio fratello."
+      explain: "Leggevo quando è entrato mio fratello."
     },
     {
       type: "table",
@@ -203,7 +203,7 @@ window.LESSONS["a2-u2-l2"] = {
       ],
       targetRow: 1,
       targetColumn: 1,
-      options: ["Ero nervoso.", "Ho avuto nervoso.", "Saro nervoso.", "Sono nervoso."],
+      options: ["Ero nervoso.", "Ho avuto nervoso.", "Sarò nervoso.", "Sono nervoso."],
       answer: "Ero nervoso.",
       hint: "Stato nel passato -> imperfetto di essere.",
       explain: "Ero nervoso = stato d'animo nello sfondo."

@@ -47,7 +47,7 @@ window.LESSONS["a0-u3-l3"] = {
       rule: [
         "il -> i: il libro -> i libri.",
         "lo -> gli: lo studente -> gli studenti.",
-        "l' -> gli: l'amico -> gli amici, l'amica -> le amiche? Внимание: для женского рода перед гласной во множественном числе используется le, а не gli. Проверим ниже.",
+        "l' -> gli: l'amico -> gli amici. Для женского рода перед гласной во множественном числе используется le, а не gli: l'amica -> le amiche.",
         "la -> le: la casa -> le case.",
         "Перед гласной во множественном числе: gli amici, le amiche. Апострофа у i/le нет."
       ],
@@ -62,7 +62,7 @@ window.LESSONS["a0-u3-l3"] = {
         ]
       },
       tips: [
-        "Главный секрет: apostoф у определённого артикля бывает только в единственном числе. Поэтому правильно: l'amico, но gli amici. И l'amica, но le amiche.",
+        "Главный секрет: апостроф у определённого артикля бывает только в единственном числе. Поэтому правильно: l'amico, но gli amici. И l'amica, но le amiche.",
         "Gli — это «спасательный» артикль для сложных случаев: после lo и после мужского l'. Он удобно звучит перед гласной: gli amici, gli zaini."
       ],
       mistakes: [

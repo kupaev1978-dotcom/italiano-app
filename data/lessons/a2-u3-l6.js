@@ -19,10 +19,10 @@ window.LESSONS["a2-u3-l6"] = {
       ],
       tips: [
         "Prima di scegliere lo/la/li/le, identifica genere e numero della parola sostituita.",
-        "Se c'è una quantità o un部分 di un tutto, pensa a ne.",
+        "Se c'è una quantità o una parte di un tutto, pensa a ne.",
         "Dopo una preposizione, usa il pronome tonico, non lo/la/li/le."
       ],
-      note: "Dopo questo checkpoint passa a A2-U4: pronomi indiretti, combinati e si."
+      note: "Это финальный checkpoint раздела A2: после него можно повторять слабые темы или переходить к практике речи."
     }
   ],
   exercises: [

@@ -59,7 +59,7 @@ window.LESSONS["a0-u2-l2"] = {
       ],
       mistakes: [
         "Не говори «Sono fame» — правильно Ho fame.",
-        "Не переводи «мне 25» как «sono 25» — возраст表达 через avere: ho 25 anni."
+        "Не переводи «мне 25» как «sono 25» — возраст выражается через avere: ho 25 anni."
       ],
       examples: [
         { it: "Ho sete.", ru: "Я хочу пить." },

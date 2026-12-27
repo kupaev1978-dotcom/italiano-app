@@ -72,7 +72,7 @@ window.LESSONS["a1-u2-l4"] = {
       },
       tips: [
         "Секрет натурального маршрута: не нужно говорить сложными грамматическими конструкциями. Достаточно: Prima... Poi... Alla fine...",
-        "Fраза È dietro l'angolo спасает часто: «за углом» =很近, но не всегда понятно без жестов. Добавь: a destra / a sinistra."
+        "Фраза «È dietro l'angolo» спасает часто: «за углом» — но не всегда понятно без жестов. Добавь: a destra / a sinistra."
       ],
       mistakes: [
         "Не переводи «потом» как dopo в начале фразы всегда. Poi = затем, после следующего шага. Dopo чаще «после» чего-то.",
@@ -84,7 +84,7 @@ window.LESSONS["a1-u2-l4"] = {
         { it: "È dietro l'angolo, a destra.", ru: "Это за углом, справа." }
       ],
       dialog: [
-        { who: "Turista", text: "Scusi, come arrivo alla stazione?", ru: "Извините, как мне добраться до вокзala?" },
+        { who: "Turista", text: "Scusi, come arrivo alla stazione?", ru: "Извините, как мне добраться до вокзала?" },
         { who: "Passante", text: "Prima vada dritto.", ru: "Сначала идите прямо." },
         { who: "Turista", text: "Poi?", ru: "Потом?" },
         { who: "Passante", text: "Poi giri a sinistra. È dietro l'angolo.", ru: "Потом поверните налево. Он за углом." },
@@ -189,7 +189,7 @@ window.LESSONS["a1-u2-l4"] = {
       type: "build",
       question: "Собери маршрут: «Сначала идите прямо, потом поверните направо»",
       words: ["Prima", "vada", "dritto", ",", "poi", "giri", "a", "destra"],
-      answer: "Prima vada dritto poi giri a destra",
+      answer: "Prima vada dritto, poi giri a destra",
       hint: "Prima... poi...",
       explain: "Prima vada dritto, poi giri a destra — сначала идите прямо, потом поверните направо."
     }

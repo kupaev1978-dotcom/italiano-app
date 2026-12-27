@@ -31,8 +31,8 @@ window.LESSONS["a2-u3-l4"] = {
         ]
       },
       tips: [
-        "Secreto: dopo una preposizione quasi sempre serve il pronome tonico: con me, con te, con lui, con lei, con loro.",
-        "Secreto: i pronomi tonici possono essere usati per contrasto: Vedo lui, non te."
+        "Segreto: dopo una preposizione quasi sempre serve il pronome tonico: con me, con te, con lui, con lei, con loro.",
+        "Segreto: i pronomi tonici possono essere usati per contrasto: Vedo lui, non te."
       ],
       mistakes: [
         "Non dire *con lo, *con la, *con li, *con le. Corretto: con lui, con lei, con loro.",
@@ -67,8 +67,8 @@ window.LESSONS["a2-u3-l4"] = {
         ]
       },
       tips: [
-        "Secreto: se puoi sostituire la persona con un nome dopo la preposizione, usa il tonico: con Marco -> con lui.",
-        "Secreto: nella lingua parlata, lui/lei/loro sono molto frequenti anche senza preposizione per enfatizzare."
+        "Segreto: se puoi sostituire la persona con un nome dopo la preposizione, usa il tonico: con Marco -> con lui.",
+        "Segreto: nella lingua parlata, lui/lei/loro sono molto frequenti anche senza preposizione per enfatizzare."
       ],
       mistakes: [
         "Non dire *con me lo. Corretto: con lui.",

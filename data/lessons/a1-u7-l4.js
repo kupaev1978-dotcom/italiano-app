@@ -25,7 +25,7 @@ window.LESSONS["a1-u7-l4"] = {
         ]
       },
       tips: [
-        "Секрет: perché пишется без акцента, когда значит «потому что». С акцентом perché? значит «почему?».",
+        "Секрет: perché пишется с акцентом на последнем слоге и значит и «потому что», и «почему?». Без акцента этого слова нет.",
         "Не добавляй che после perché: не *perché che piove. Правильно: perché piove."
       ],
       mistakes: [
@@ -179,7 +179,7 @@ window.LESSONS["a1-u7-l4"] = {
       type: "build",
       question: "Собери фразу: «Если у тебя есть время, позвони мне»",
       words: ["Se", "hai", "tempo", ",", "chiamami"],
-      answer: "Se hai tempo chiamami",
+      answer: "Se hai tempo, chiamami",
       hint: "Se + hai tempo, chiamami.",
       explain: "Se hai tempo, chiamami — если у тебя есть время, позвони мне."
     },

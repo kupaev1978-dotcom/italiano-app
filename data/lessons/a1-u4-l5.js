@@ -78,7 +78,7 @@ window.LESSONS["a1-u4-l5"] = {
       mistakes: [
         "Не говори Posso pagare in carta. Правильно: Posso pagare con la carta.",
         "Не говори Posso pagare in contante. Правильно: in contanti.",
-        "Не забывай per favore, когда просишь сcontrino."
+        "Не забывай per favore, когда просишь чек (lo scontrino)."
       ],
       examples: [
         { it: "Posso pagare con la carta?", ru: "Можно заплатить картой?" },

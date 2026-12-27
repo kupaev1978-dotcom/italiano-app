@@ -53,11 +53,11 @@ window.LESSONS["a1-u2-l6"] = {
       type: "match",
       question: "Соедини место и артикль",
       pairs: [
-        { left: "stazione", right: "la" },
-        { left: "ospedale", right: "l'" },
-        { left: "bar", right: "il" },
-        { left: "farmacia", right: "la" },
-        { left: "supermercato", right: "il" }
+        { left: "stazione", right: "la stazione" },
+        { left: "ospedale", right: "l'ospedale" },
+        { left: "bar", right: "il bar" },
+        { left: "farmacia", right: "la farmacia" },
+        { left: "supermercato", right: "il supermercato" }
       ],
       explain: "Род и артикль нужно запоминать вместе со словом.",
       explainWrong: "Неверная пара. Stazione и farmacia женского рода, ospedale начинается с гласной, bar и supermercato мужского рода."
@@ -83,13 +83,13 @@ window.LESSONS["a1-u2-l6"] = {
       type: "build",
       question: "Собери фразу: «Сначала идите прямо, потом поверните налево»",
       words: ["Prima", "vada", "dritto", ",", "poi", "giri", "a", "sinistra"],
-      answer: "Prima vada dritto poi giri a sinistra",
+      answer: "Prima vada dritto, poi giri a sinistra",
       hint: "Prima... poi...",
       explain: "Prima vada dritto, poi giri a sinistra."
     },
     {
       type: "gap",
-      question: "Выбериtransport word",
+      question: "Выбери слово о транспорте",
       sentence: "Prendo il ___ per Milano.",
       options: ["treno", "biglietto", "binario", "fermata"],
       answer: "treno",

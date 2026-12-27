@@ -123,7 +123,7 @@ window.LESSONS["a1-u4-l4"] = {
       ],
       targetRow: 0,
       targetColumn: 1,
-      options: ["le scarpe", "li scarpi", "la scarpi", "le scarpe"],
+      options: ["le scarpe", "li scarpi", "la scarpi", "le scarpa"],
       answer: "le scarpe",
       hint: "Scarpa -> scarpe, женский род.",
       explain: "la scarpa -> le scarpe."

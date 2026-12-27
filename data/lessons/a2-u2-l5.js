@@ -27,8 +27,8 @@ window.LESSONS["a2-u2-l5"] = {
         ]
       },
       tips: [
-        "Secreto: prima di scegliere il tempo, chiediti: e un'abitudine/stato/descrizione (imperfetto) o un evento singolo/concluso (passato prossimo)?",
-        "Secreto: dopo mentre, quasi sempre imperfetto. Dopo quando/appena per un punto preciso, passato prossimo."
+        "Segreto: prima di scegliere il tempo, chiediti: e un'abitudine/stato/descrizione (imperfetto) o un evento singolo/concluso (passato prossimo)?",
+        "Segreto: dopo mentre, quasi sempre imperfetto. Dopo quando/appena per un punto preciso, passato prossimo."
       ],
       mistakes: [
         "Non tradurre il aspetto russo con il passato prossimo: «я ходил» come abitudine -> andavo, non ho andato.",
@@ -62,8 +62,8 @@ window.LESSONS["a2-u2-l5"] = {
         ]
       },
       tips: [
-        "Secreto: rileggi il racconto e colora mentalmente: lo sfondo e una nuvola (imperfetto), i fatti sono punti (passato prossimo).",
-        "Secreto: se una frase suona «sospesa» senza fine, probabilmente e imperfetto; se suona «completata», e passato prossimo."
+        "Segreto: rileggi il racconto e colora mentalmente: lo sfondo e una nuvola (imperfetto), i fatti sono punti (passato prossimo).",
+        "Segreto: se una frase suona «sospesa» senza fine, probabilmente e imperfetto; se suona «completata», e passato prossimo."
       ],
       mistakes: [
         "Non applicare le regole meccanicamente senza senso: il contesto decide.",
@@ -187,7 +187,7 @@ window.LESSONS["a2-u2-l5"] = {
     },
     {
       type: "build",
-      question: "Costruisci: «Da studente facevo many errori» -> correggi in italiano",
+      question: "Costruisci: «Студентом я делал много ошибок»",
       words: ["Da", "studente", "facevo", "molti", "errori"],
       answer: "Da studente facevo molti errori",
       hint: "Abitudine -> imperfetto facevo.",
@@ -196,11 +196,11 @@ window.LESSONS["a2-u2-l5"] = {
     {
       type: "error-choice",
       question: "Trova l'errore",
-      sentence: "Ieri mentre guardavo la TV, ho mangiato una pizza.",
-      options: ["Ieri", "mentre", "guardavo", "ho mangiato", "una pizza"],
-      answer: "Ieri",
-      hint: "Con mentre + evento singolo, meglio un marcatore di contesto; ma la vera trappola e un'altra: ricontrolla. In realta la frase e corretta. Scegli l'opzione che segnala 'nessun errore' se disponibile; qui l'esercizio valuta la consapevolezza: la frase e accettabile.",
-      explain: "La frase e corretta: mentre guardavo (sfondo) + ho mangiato (evento). Nessun errore reale."
+      sentence: "Ieri mentre ho guardato la TV, ho mangiato una pizza.",
+      options: ["Ieri", "mentre", "ho guardato", "ho mangiato", "una pizza"],
+      answer: "ho guardato",
+      hint: "После mentre оба действия длились одновременно — нужно imperfetto: guardavo.",
+      explain: "Corretto: Ieri mentre guardavo la TV, ho mangiato una pizza."
     }
   ]
 };

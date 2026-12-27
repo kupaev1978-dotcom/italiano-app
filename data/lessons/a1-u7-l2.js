@@ -61,7 +61,7 @@ window.LESSONS["a1-u7-l2"] = {
         ]
       },
       tips: [
-        "Секрет:将来计划可以用 presente, но обещания и решения часто звучат лучше с futuro: Ti chiamerò, Farò io.",
+        "Секрет: будущие планы можно выразить через presente, но обещания и решения часто звучат лучше с futuro: Ti chiamerò, Farò io.",
         "Forse + futuro очень полезно: Forse domani pioverà. — Возможно, завтра будет дождь."
       ],
       mistakes: [
@@ -96,7 +96,7 @@ window.LESSONS["a1-u7-l2"] = {
       sentence: "Stasera ___ con gli amici.",
       options: ["esco", "uscirò", "andai", "esci"],
       answer: "esco",
-      hint: "Для сегодняшнего вечера как плана часто usato presente.",
+      hint: "Для сегодняшнего вечера как плана часто используется presente.",
       explain: "Stasera esco con gli amici — сегодня вечером я выхожу с друзьями."
     },
     {

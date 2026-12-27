@@ -25,8 +25,8 @@ window.LESSONS["a2-u3-l1"] = {
         ]
       },
       tips: [
-        "Secreto: guarda il genere e il numero della parola sostituita, non il soggetto della frase.",
-        "Secreto: la pizza è femminile singolare -> la; i libri sono maschile plurale -> li."
+        "Segreto: guarda il genere e il numero della parola sostituita, non il soggetto della frase.",
+        "Segreto: la pizza è femminile singolare -> la; i libri sono maschile plurale -> li."
       ],
       mistakes: [
         "Non dire *Conosco lui come forma di default; nella frase semplice meglio Lo conosco.",
@@ -61,8 +61,8 @@ window.LESSONS["a2-u3-l1"] = {
         ]
       },
       tips: [
-        "Secreto: se il verbo risponde a che cosa? o chi? senza preposizione, probabilmente serve un pronome diretto.",
-        "Secreto: nelle risposte brevi si usa spesso Sì, lo / Sì, la / Sì, li / Sì, le."
+        "Segreto: se il verbo risponde a che cosa? o chi? senza preposizione, probabilmente serve un pronome diretto.",
+        "Segreto: nelle risposte brevi si usa spesso Sì, lo / Sì, la / Sì, li / Sì, le."
       ],
       mistakes: [
         "Non dire *Lo chiamo a Marco. Se Marco è già sostituito, non ripetere il nome.",
@@ -118,11 +118,11 @@ window.LESSONS["a2-u3-l1"] = {
       type: "match",
       question: "Collega elemento e pronome",
       pairs: [
-        { left: "il cane", right: "lo" },
-        { left: "la casa", right: "la" },
-        { left: "i fiori", right: "li" },
-        { left: "le chiavi", right: "le" },
-        { left: "Marco", right: "lo" }
+        { left: "il cane", right: "lo (il cane)" },
+        { left: "la casa", right: "la (la casa)" },
+        { left: "i fiori", right: "li (i fiori)" },
+        { left: "le chiavi", right: "le (le chiavi)" },
+        { left: "Marco", right: "lo (Marco)" }
       ],
       explain: "lo e la sono singolari, li e le sono plurali.",
       explainWrong: "Coppia sbagliata. Ricorda: maschile singolare lo, femminile singolare la, maschile plurale li, femminile plurale le."

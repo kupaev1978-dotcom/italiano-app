@@ -83,11 +83,11 @@ window.LESSONS["a2-u2-l6"] = {
       type: "match",
       question: "Collega frase e tempo",
       pairs: [
-        { left: "Da ragazzo sognavo di viaggiare.", right: "imperfetto" },
-        { left: "Ieri ho preso il treno.", right: "passato prossimo" },
-        { left: "Mentre camminavo, cantavo.", right: "imperfetto" },
-        { left: "Appena sono arrivato, ho telefonato.", right: "passato prossimo" },
-        { left: "Era buio e avevo paura.", right: "imperfetto" }
+        { left: "Da ragazzo sognavo di viaggiare.", right: "abitudine: imperfetto" },
+        { left: "Ieri ho preso il treno.", right: "evento concluso: passato prossimo" },
+        { left: "Mentre camminavo, cantavo.", right: "azione in corso: imperfetto" },
+        { left: "Appena sono arrivato, ho telefonato.", right: "fatto puntuale: passato prossimo" },
+        { left: "Era buio e avevo paura.", right: "descrizione: imperfetto" }
       ],
       explain: "Sogni/abitudini/stati -> imperfetto; fatti puntuali -> passato prossimo.",
       explainWrong: "Coppia sbagliata. Ricorda la regola della nuvola e del punto."
@@ -108,11 +108,11 @@ window.LESSONS["a2-u2-l6"] = {
     },
     {
       type: "build",
-      question: "Costruisci: «All'improvviso si e spenta la luce»",
-      words: ["All'improvviso", "si", "e", "spenta", "la", "luce"],
-      answer: "All'improvviso si e spenta la luce",
+      question: "Costruisci: «All'improvviso si è spenta la luce»",
+      words: ["All'improvviso", "si", "è", "spenta", "la", "luce"],
+      answer: "All'improvviso si è spenta la luce",
       hint: "Svolta improvvisa -> passato prossimo.",
-      explain: "All'improvviso si e spenta la luce."
+      explain: "All'improvviso si è spenta la luce."
     },
     {
       type: "choice",
@@ -155,7 +155,7 @@ window.LESSONS["a2-u2-l6"] = {
       type: "dialog-choice",
       question: "Scegli la domanda corretta",
       dialog: [
-        { who: "Marco", text: "___ quando e arrivato il treno?" }
+        { who: "Marco", text: "___ quando è arrivato il treno?" }
       ],
       options: [
         "Cosa facevi",
@@ -165,7 +165,7 @@ window.LESSONS["a2-u2-l6"] = {
       ],
       answer: "Cosa facevi",
       hint: "Azione in corso al momento dell'arrivo -> imperfetto.",
-      explain: "Cosa facevi quando e arrivato il treno?"
+      explain: "Cosa facevi quando è arrivato il treno?"
     },
     {
       type: "match",

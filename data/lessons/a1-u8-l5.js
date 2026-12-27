@@ -28,11 +28,11 @@ window.LESSONS["a1-u8-l5"] = {
       },
       tips: [
         "Секрет: не нужно сразу говорить сложными фразами. Prima..., Poi..., Alla fine... — уже звучит естественно.",
-        "С глаголами движения часто usato essere: sono uscito, sono andato, sono tornato."
+        "С глаголами движения часто используется essere: sono uscito, sono andato, sono tornato."
       ],
       mistakes: [
         "Не переводи всё через e: лучше разбить на prima, poi, dopo.",
-        "Не путай顺序: prima = сначала, poi = потом.",
+        "Не путай порядок: prima = сначала, poi = потом.",
         "Не забывай вспомогательный глагол: не *prima fatto colazione, а prima ho fatto colazione."
       ],
       examples: [

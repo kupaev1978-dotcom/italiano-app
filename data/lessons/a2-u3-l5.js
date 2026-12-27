@@ -27,8 +27,8 @@ window.LESSONS["a2-u3-l5"] = {
         ]
       },
       tips: [
-        "Secreto: ne non si traduce sempre in modo letterale. Pensa a: di questo, di quelli, alcuni, quantità.",
-        "Secreto: con i numeri, ne sta prima del verbo: ne voglio due, ne ho tre."
+        "Segreto: ne non si traduce sempre in modo letterale. Pensa a: di questo, di quelli, alcuni, quantità.",
+        "Segreto: con i numeri, ne sta prima del verbo: ne voglio due, ne ho tre."
       ],
       mistakes: [
         "Non dire *Voglio due di biscotti. Corretto: Ne voglio due.",
@@ -63,8 +63,8 @@ window.LESSONS["a2-u3-l5"] = {
         ]
       },
       tips: [
-        "Secreto: se c'è un infinito, spesso puoi attaccare ne: prendere + ne -> prenderne.",
-        "Secreto: con il passato prossimo, ne prima dell'ausiliare: ne ho comprati due."
+        "Segreto: se c'è un infinito, spesso puoi attaccare ne: prendere + ne -> prenderne.",
+        "Segreto: con il passato prossimo, ne prima dell'ausiliare: ne ho comprati due."
       ],
       mistakes: [
         "Non dire *Voglio ne due. Corretto: Ne voglio due oppure Voglio prenderne due.",

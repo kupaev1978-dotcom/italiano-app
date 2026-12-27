@@ -26,8 +26,8 @@ window.LESSONS["a2-u2-l3"] = {
         ]
       },
       tips: [
-        "Secreto: mentre guarda sempre all'interno di un'azione in corso, quindi la sua frase reggente e quasi sempre imperfetto.",
-        "Secreto: se dopo mentre vedi due fatti finiti, probabilmente serve quando, non mentre."
+        "Segreto: mentre guarda sempre all'interno di un'azione in corso, quindi la sua frase reggente e quasi sempre imperfetto.",
+        "Segreto: se dopo mentre vedi due fatti finiti, probabilmente serve quando, non mentre."
       ],
       mistakes: [
         "Non dire *mentre ho camminato (azione in corso) -> mentre camminavo.",
@@ -45,11 +45,11 @@ window.LESSONS["a2-u2-l3"] = {
       summary: "Quando introduce un momento preciso. Appena significa «как только» e indica che un evento segue immediatamente un altro. Dopo quando e appena, per il futuro si usa spesso il presente, ma nel racconto al passato si usa il passato prossimo per l'evento puntuale.",
       rule: [
         "Quando + passato prossimo, imperfetto: dopo un evento, uno stato in corso.",
-        "Quando sono arrivato, erano gia le otto.",
+        "Quando sono arrivato, erano già le otto.",
         "Quando ha smesso di piovere, siamo usciti.",
         "Appena + passato prossimo, passato prossimo: uno dietro l'altro.",
         "Appena ho visto il treno, sono corso alla stazione.",
-        "Appena e arrivato, mi ha chiamato."
+        "Appena è arrivato, mi ha chiamato."
       ],
       table: {
         headers: ["Congiunzione", "Funzione", "Esempio"],
@@ -60,8 +60,8 @@ window.LESSONS["a2-u2-l3"] = {
         ]
       },
       tips: [
-        "Secreto: mentre = «в течение»; quando = «в момент»; appena = «едва / как только».",
-        "Secreto: nel racconto, quando spesso apre una nuova scena: Quando sono entrato, tutti zittivano."
+        "Segreto: mentre = «в течение»; quando = «в момент»; appena = «едва / как только».",
+        "Segreto: nel racconto, quando spesso apre una nuova scena: Quando sono entrato, tutti zittivano."
       ],
       mistakes: [
         "Non dire *appena io arrivero (futuro dopo appena nel racconto passato) -> appena sono arrivato.",
@@ -83,7 +83,7 @@ window.LESSONS["a2-u2-l3"] = {
     {
       type: "choice",
       question: "Quale congiunzione introduce due azioni parallele in corso?",
-      options: ["mentre", "appena", "perche", "pero"],
+      options: ["mentre", "appena", "perché", "però"],
       answer: "mentre",
       hint: "Mentre = в то время как, durata.",
       explain: "Mentre unisce due azioni in corso."
@@ -147,11 +147,11 @@ window.LESSONS["a2-u2-l3"] = {
       type: "match",
       question: "Collega frase e congiunzione adatta",
       pairs: [
-        { left: "___ studiavo, ascoltavo musica.", right: "Mentre" },
-        { left: "___ sono arrivato, erano le otto.", right: "Quando" },
-        { left: "___ ho finito, sono uscito.", right: "Appena" },
-        { left: "___ pioveva, siamo rimasti in casa.", right: "Mentre" },
-        { left: "___ e smesso di piovere, siamo usciti.", right: "Quando" }
+        { left: "___ studiavo, ascoltavo musica.", right: "Mentre — durata" },
+        { left: "___ sono arrivato, erano le otto.", right: "Quando — momento preciso" },
+        { left: "___ ho finito, sono uscito.", right: "Appena — immediatezza" },
+        { left: "___ pioveva, siamo rimasti in casa.", right: "Mentre — azione in corso" },
+        { left: "___ è smesso di piovere, siamo usciti.", right: "Quando — после момента" }
       ],
       explain: "Mentre per durata, quando per momento, appena per immediatezza.",
       explainWrong: "Coppia sbagliata. Ricorda: mentre = in corso; quando = punto; appena = subito dopo."
@@ -174,7 +174,7 @@ window.LESSONS["a2-u2-l3"] = {
       type: "build",
       question: "Costruisci: «Appena ho saputo, ti ho chiamato»",
       words: ["Appena", "ho", "saputo", ",", "ti", "ho", "chiamato"],
-      answer: "Appena ho saputo ti ho chiamato",
+      answer: "Appena ho saputo, ti ho chiamato",
       hint: "Appena + pp, pp.",
       explain: "Appena ho saputo, ti ho chiamato."
     },
@@ -184,7 +184,7 @@ window.LESSONS["a2-u2-l3"] = {
       options: [
         "Quando ero bambino, andavo al mare ogni estate.",
         "Quando sono stato bambino, sono andato al mare ogni estate.",
-        "Quando saro bambino, andro al mare ogni estate.",
+        "Quando sarò bambino, andrò al mare ogni estate.",
         "Quando sono bambino, vado al mare ogni estate."
       ],
       answer: "Quando ero bambino, andavo al mare ogni estate.",

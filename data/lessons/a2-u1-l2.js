@@ -30,8 +30,8 @@ window.LESSONS["a2-u1-l2"] = {
         ]
       },
       tips: [
-        "Secreto: ero / eri / era / erano si usano continuamente nelle descrizioni. Imparali a memoria come blocchi.",
-        "Secreto: con essere l'aggettivo si accorda: ero stanco (m), ero stanca (f), eravamo stanchi (mpl), eravamo stanche (fpl)."
+        "Segreto: ero / eri / era / erano si usano continuamente nelle descrizioni. Imparali a memoria come blocchi.",
+        "Segreto: con essere l'aggettivo si accorda: ero stanco (m), ero stanca (f), eravamo stanchi (mpl), eravamo stanche (fpl)."
       ],
       mistakes: [
         "Non dire *io sono ero. La forma e solo ero.",
@@ -71,8 +71,8 @@ window.LESSONS["a2-u1-l2"] = {
         ]
       },
       tips: [
-        "Secreto: andare all'imperfetto e andavo, non *andevo. E una trappola classica.",
-        "Secreto: fare -> facevo con la -c-; bere -> bevevo con la -v-; dire -> dicevo con la -c-."
+        "Segreto: andare all'imperfetto e andavo, non *andevo. E una trappola classica.",
+        "Segreto: fare -> facevo con la -c-; bere -> bevevo con la -v-; dire -> dicevo con la -c-."
       ],
       mistakes: [
         "Non dire *io andevo. Corretto: io andavo.",

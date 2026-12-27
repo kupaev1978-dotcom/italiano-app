@@ -31,8 +31,8 @@ window.LESSONS["a2-u1-l3"] = {
         ]
       },
       tips: [
-        "Secreto: se vedi «sempre / spesso / tutti i giorni / di solito» nel passato, quasi certamente serve l'imperfetto.",
-        "Secreto: «una volta» qui significa «un tempo / in passato», non «una sola volta»."
+        "Segreto: se vedi «sempre / spesso / tutti i giorni / di solito» nel passato, quasi certamente serve l'imperfetto.",
+        "Segreto: «una volta» qui significa «un tempo / in passato», non «una sola volta»."
       ],
       mistakes: [
         "Non dire *da bambino ho giocato sempre. Per abitudine: da bambino giocavo sempre.",
@@ -67,8 +67,8 @@ window.LESSONS["a2-u1-l3"] = {
         ]
       },
       tips: [
-        "Secreto: per il racconto dell'infanzia mescola essere (descrizioni) e verbi regolari/irregolari (abitudini).",
-        "Secreto: «raccontava una storia» = habits of narration, imperfetto perfetto qui."
+        "Segreto: per il racconto dell'infanzia mescola essere (descrizioni) e verbi regolari/irregolari (abitudini).",
+        "Segreto: «raccontava una storia» = habits of narration, imperfetto perfetto qui."
       ],
       mistakes: [
         "Non dire *la casa era piccole. Accordo: era piccola.",

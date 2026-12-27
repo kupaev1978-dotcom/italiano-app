@@ -28,8 +28,8 @@ window.LESSONS["a2-u1-l4"] = {
         ]
       },
       tips: [
-        "Secreto: l'aggettivo si accorda sempre con il soggetto di essere.",
-        "Secreto: per il meteo nel passato si usa faceva / era: faceva caldo, era una giornata grigia."
+        "Segreto: l'aggettivo si accorda sempre con il soggetto di essere.",
+        "Segreto: per il meteo nel passato si usa faceva / era: faceva caldo, era una giornata grigia."
       ],
       mistakes: [
         "Non dire *Anna era alto. Corretto: era alta.",
@@ -65,8 +65,8 @@ window.LESSONS["a2-u1-l4"] = {
         ]
       },
       tips: [
-        "Secreto: c'era / c'erano = «было / были» nel senso di esistenza nel passato.",
-        "Secreto: non dire *c'era molti amici. Plurale -> c'erano molti amici."
+        "Segreto: c'era / c'erano = «было / были» nel senso di esistenza nel passato.",
+        "Segreto: non dire *c'era molti amici. Plurale -> c'erano molti amici."
       ],
       mistakes: [
         "Non dire *c'era molti negozi. Corretto: c'erano molti negozi.",

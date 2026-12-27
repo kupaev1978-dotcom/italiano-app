@@ -233,11 +233,11 @@ window.LESSONS["a0-u4-l3"] = {
       type: "match",
       question: "Соедини комнату/предмет с артиклем",
       pairs: [
-        { left: "cucina", right: "la" },
-        { left: "bagno", right: "il" },
-        { left: "camera", right: "la" },
-        { left: "tavolo", right: "il" },
-        { left: "finestra", right: "la" }
+        { left: "cucina", right: "la cucina" },
+        { left: "bagno", right: "il bagno" },
+        { left: "camera", right: "la camera" },
+        { left: "tavolo", right: "il tavolo" },
+        { left: "finestra", right: "la finestra" }
       ],
       explain: "Кухня, комната, окно — женский род; ванная, стол — мужской род."
     }

@@ -25,8 +25,8 @@ window.LESSONS["a2-u3-l3"] = {
         ]
       },
       tips: [
-        "Secreto: non guardare il soggetto, guarda il pronome che sostituisce l'oggetto.",
-        "Secreto: la terminazione segue il pronome: -o per lo, -a per la, -i per li, -e per le."
+        "Segreto: non guardare il soggetto, guarda il pronome che sostituisce l'oggetto.",
+        "Segreto: la terminazione segue il pronome: -o per lo, -a per la, -i per li, -e per le."
       ],
       mistakes: [
         "Non dire *Ho vista Maria senza pronome. Corretto: Ho visto Maria.",
@@ -65,8 +65,8 @@ window.LESSONS["a2-u3-l3"] = {
         ]
       },
       tips: [
-        "Secreto: se il pronome è la, pensa femminile singolare: -a. Se è le, femminile plurale: -e.",
-        "Secreto: con l'elisione, la e lo diventano l', ma l'accordo resta: l'ho vista, l'ho visto."
+        "Segreto: se il pronome è la, pensa femminile singolare: -a. Se è le, femminile plurale: -e.",
+        "Segreto: con l'elisione, la e lo diventano l', ma l'accordo resta: l'ho vista, l'ho visto."
       ],
       mistakes: [
         "Non dire *L'ho visto Maria. Corretto: Ho visto Maria oppure L'ho vista.",

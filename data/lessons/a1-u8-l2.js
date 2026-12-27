@@ -151,16 +151,16 @@ window.LESSONS["a1-u8-l2"] = {
     },
     {
       type: "match",
-      question: "Соедини глагол и вспомогательный глагол",
+      question: "Соедини глагол и форму passato prossimo",
       pairs: [
-        { left: "andare", right: "essere" },
-        { left: "mangiare", right: "avere" },
-        { left: "partire", right: "essere" },
-        { left: "bere", right: "avere" },
-        { left: "svegliarsi", right: "essere" }
+        { left: "andare", right: "sono andato" },
+        { left: "mangiare", right: "ho mangiato" },
+        { left: "partire", right: "sono partito" },
+        { left: "bere", right: "ho bevuto" },
+        { left: "svegliarsi", right: "mi sono svegliato" }
       ],
-      explain: "Движение, изменение и возвратные глаголы — обычно essere.",
-      explainWrong: "Неверная пара. Andare/partire/svegliarsi -> essere; mangiare/bere -> avere."
+      explain: "Движение, изменение и возвратные глаголы — обычно essere; mangiare и bere — avere.",
+      explainWrong: "Неверная пара. Andare/partire/svegliarsi -> essere (sono andato, sono partito, mi sono svegliato); mangiare/bere -> avere (ho mangiato, ho bevuto)."
     },
     {
       type: "fill",
