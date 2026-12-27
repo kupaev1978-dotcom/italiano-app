@@ -872,9 +872,23 @@ function pushHistoryProfile() {
   }
 }
 
+function pushHistoryTraining() {
+  try {
+    const entry = { page: 'training' };
+
+    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes' || history.state.page === 'profile' || history.state.page === 'training')) {
+      history.replaceState(entry, '');
+    } else {
+      history.pushState(entry, '');
+    }
+  } catch (e) {
+    // ignore
+  }
+}
+
 function goBackToHome() {
   try {
-    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes' || history.state.page === 'profile')) {
+    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes' || history.state.page === 'profile' || history.state.page === 'training')) {
       history.back();
       return;
     }
@@ -997,6 +1011,9 @@ function render() {
   } else if (view.name === 'profile') {
     renderProfile();
     bindProfile();
+  } else if (view.name === 'training-result') {
+    renderTrainingResult();
+    bindTrainingResult();
   }
 }
 
@@ -1033,6 +1050,8 @@ function renderHome() {
           Ошибки уменьшают XP. Подсказка стоит 1 сердечко.
         </p>
       </div>
+
+      ${renderTrainingCard()}
 
       ${renderMistakesCard()}
 
@@ -1142,6 +1161,11 @@ function bindHome() {
   const mistakesButton = document.querySelector('[data-mistakes]');
   if (mistakesButton) {
     mistakesButton.addEventListener('click', () => startMistakesSession(true));
+  }
+
+  const trainingButton = document.querySelector('[data-training]');
+  if (trainingButton) {
+    trainingButton.addEventListener('click', () => startTrainingSession(true));
   }
 
   const profileButton = document.querySelector('[data-profile]');
@@ -1273,6 +1297,146 @@ function startMistakesSession(push) {
 
   loadExercise();
   render();
+}
+
+const TRAINING_SESSION_ID = '__training__';
+const TRAINING_MIN_SIZE = 10;
+const TRAINING_MAX_SIZE = 15;
+
+function getTrainingPool() {
+  const pool = [];
+  const lessons = window.LESSONS || {};
+
+  if (!Array.isArray(state.completedLessons)) return pool;
+
+  for (const lessonId of state.completedLessons) {
+    const lesson = lessons[lessonId];
+    if (!lesson || !Array.isArray(lesson.exercises)) continue;
+
+    for (const exercise of lesson.exercises) {
+      if (exercise) pool.push(exercise);
+    }
+  }
+
+  return pool;
+}
+
+function buildTrainingExercises() {
+  const pool = getTrainingPool();
+  if (!pool.length) return [];
+
+  let count = pool.length;
+
+  if (pool.length >= TRAINING_MIN_SIZE) {
+    count = TRAINING_MIN_SIZE + Math.floor(Math.random() * (TRAINING_MAX_SIZE - TRAINING_MIN_SIZE + 1));
+  }
+
+  return shuffle(pool).slice(0, Math.min(count, pool.length));
+}
+
+function renderTrainingCard() {
+  const ready = getTrainingPool().length > 0;
+
+  return `
+    <div class="card training-card">
+      <h2>🎲 Тренировка</h2>
+      <p class="muted">Случайные 10–15 упражнений из уже пройденных уроков — только закрепление пройденного.</p>
+      <button class="btn ${ready ? 'btn-green' : 'btn-disabled'}" data-training type="button" ${ready ? '' : 'disabled'}>
+        Тренировка
+      </button>
+      ${ready ? '' : '<p class="muted training-hint">Пройди хотя бы один урок — упражнения из него появятся здесь.</p>'}
+    </div>
+  `;
+}
+
+function startTrainingSession(push) {
+  const exercises = buildTrainingExercises();
+
+  if (!exercises.length) {
+    goHome();
+    return;
+  }
+
+  currentLesson = {
+    id: TRAINING_SESSION_ID,
+    title: 'Тренировка',
+    xp: 0,
+    theory: [],
+    exercises,
+    isTrainingSession: true
+  };
+
+  lessonState = {
+    phase: 'exercise',
+    theoryIndex: 0,
+    exerciseIndex: 0,
+    hearts: 5,
+    mistakes: 0,
+    feedback: null,
+    answer: '',
+    buildIndexes: [],
+    buildWords: [],
+    currentOptions: [],
+    match: null,
+    hintShown: false
+  };
+
+  view = { name: 'lesson' };
+
+  if (push) {
+    pushHistoryTraining();
+  }
+
+  loadExercise();
+  render();
+}
+
+function completeTrainingSession() {
+  if (!currentLesson || !lessonState) return;
+
+  const total = currentLesson.exercises.length;
+  const baseXp = Math.max(5, total * 2);
+  let earned = Math.max(5, baseXp - lessonState.mistakes * 2);
+
+  if (lessonState.mistakes === 0) {
+    earned += 5;
+  }
+
+  addXp(earned);
+  saveState();
+
+  view = {
+    name: 'training-result',
+    earned,
+    perfect: lessonState.mistakes === 0,
+    total
+  };
+}
+
+function renderTrainingResult() {
+  app.innerHTML = `
+    <div class="container">
+      <div class="card">
+        <h1>${view.perfect ? 'Идеально! 🎉' : 'Тренировка завершена 🎲'}</h1>
+        <p><b>Упражнений: ${view.total}</b></p>
+        <p><b>+${view.earned} XP</b></p>
+        <p>Всего XP: ${state.xp}</p>
+        <p>Серия: ${getStreak()} дн.</p>
+        <p>Ошибок за тренировку: ${lessonState ? lessonState.mistakes : 0}</p>
+      </div>
+
+      <button class="btn btn-green" data-home type="button">
+        На главную
+      </button>
+    </div>
+  `;
+}
+
+function bindTrainingResult() {
+  const homeButton = document.querySelector('[data-home]');
+  if (homeButton) {
+    homeButton.addEventListener('click', goBackToHome);
+  }
 }
 
 function openProfile() {
@@ -1757,7 +1921,7 @@ function renderExercise() {
       <div class="topbar">
         <button id="backBtn" class="back-btn" type="button">← Назад</button>
         <div class="stat">❤️ ${lessonState.hearts}</div>
-        <div class="stat">${currentLesson.isMistakesSession ? '🔁' : 'Задание'} ${lessonState.exerciseIndex + 1}/${currentLesson.exercises.length}</div>
+        <div class="stat">${currentLesson.isMistakesSession ? '🔁' : currentLesson.isTrainingSession ? '🎲' : 'Задание'} ${lessonState.exerciseIndex + 1}/${currentLesson.exercises.length}</div>
       </div>
 
       <div class="card">
@@ -2445,6 +2609,11 @@ function continueAfterFeedback() {
 function completeLesson() {
   if (!currentLesson || !lessonState) return;
 
+  if (currentLesson.isTrainingSession) {
+    completeTrainingSession();
+    return;
+  }
+
   if (currentLesson.isMistakesSession) {
     completeMistakesSession();
     return;
@@ -2575,6 +2744,7 @@ function bindResult() {
 
 function renderFailed() {
   const isMistakes = Boolean(currentLesson && currentLesson.isMistakesSession);
+  const isTraining = Boolean(currentLesson && currentLesson.isTrainingSession);
 
   app.innerHTML = `
     <div class="container">
@@ -2583,7 +2753,9 @@ function renderFailed() {
         <p>
           ${isMistakes
             ? 'В строгом режиме 5 ошибок или подсказок завершают повторение. Правильно решённые упражнения уже убраны из списка ошибок — попробуй оставшиеся ещё раз.'
-            : 'В строгом режиме 5 ошибок или использованных подсказок завершают урок. Попробуй снова: сначала точность, потом скорость.'}
+            : isTraining
+              ? 'В строгом режиме 5 ошибок или использованных подсказок завершают тренировку. Попробуй ещё раз: сначала точность, потом скорость.'
+              : 'В строгом режиме 5 ошибок или использованных подсказок завершают урок. Попробуй снова: сначала точность, потом скорость.'}
         </p>
       </div>
 
@@ -2609,6 +2781,11 @@ function bindFailed() {
     retryButton.addEventListener('click', () => {
       if (currentLesson && currentLesson.isMistakesSession) {
         startMistakesSession(false);
+        return;
+      }
+
+      if (currentLesson && currentLesson.isTrainingSession) {
+        startTrainingSession(false);
         return;
       }
 
@@ -3142,7 +3319,7 @@ function confirmListeningExit() {
 
 function goHome() {
   try {
-    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes' || history.state.page === 'profile')) {
+    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes' || history.state.page === 'profile' || history.state.page === 'training')) {
       history.replaceState(null, '');
     }
   } catch (e) {
@@ -3174,6 +3351,13 @@ function confirmExit() {
 
   if (currentLesson && currentLesson.isMistakesSession) {
     if (confirm('Выйти из повторения? Уже правильно решённые упражнения убраны из списка ошибок, оставшиеся сохранятся.')) {
+      goBackToHome();
+    }
+    return;
+  }
+
+  if (currentLesson && currentLesson.isTrainingSession) {
+    if (confirm('Выйти из тренировки? Результат этой тренировки не сохранится.')) {
       goBackToHome();
     }
     return;

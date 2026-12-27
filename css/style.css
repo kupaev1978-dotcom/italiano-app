@@ -777,6 +777,12 @@ code {
   line-height: 1.35;
 }
 
+.training-hint {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
 .stat-btn {
   appearance: none;
   -webkit-appearance: none;
