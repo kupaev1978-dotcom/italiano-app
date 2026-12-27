@@ -232,6 +232,7 @@ function defaultState() {
     streak: 0,
     lastActiveDate: null,
     completedLessons: [],
+    mistakes: [],
     devMode: false,
     listening: {
       sessions: 0,
@@ -241,6 +242,34 @@ function defaultState() {
       lastDate: null
     }
   };
+}
+
+function normalizeMistakes(raw) {
+  if (!Array.isArray(raw)) return [];
+
+  const result = [];
+  const seen = new Set();
+  const lessons = window.LESSONS || {};
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+
+    const lessonId = typeof item.lessonId === 'string' ? item.lessonId : '';
+    const exerciseIndex = Number(item.exerciseIndex);
+
+    if (!lessonId || !Number.isInteger(exerciseIndex) || exerciseIndex < 0) continue;
+
+    const lesson = lessons[lessonId];
+    if (!lesson || !Array.isArray(lesson.exercises) || !lesson.exercises[exerciseIndex]) continue;
+
+    const key = lessonId + '#' + exerciseIndex;
+    if (seen.has(key)) continue;
+
+    seen.add(key);
+    result.push({ lessonId, exerciseIndex });
+  }
+
+  return result;
 }
 
 function normalizeListeningStats(raw) {
@@ -265,6 +294,7 @@ function loadState() {
     if (!raw) return defaultState();
     const loaded = { ...defaultState(), ...JSON.parse(raw) };
     loaded.listening = normalizeListeningStats(loaded.listening);
+    loaded.mistakes = normalizeMistakes(loaded.mistakes);
     return loaded;
   } catch (error) {
     return defaultState();
@@ -702,7 +732,21 @@ function pushHistoryListening() {
   try {
     const entry = { page: 'listening' };
 
-    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening')) {
+    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes')) {
+      history.replaceState(entry, '');
+    } else {
+      history.pushState(entry, '');
+    }
+  } catch (e) {
+    // ignore
+  }
+}
+
+function pushHistoryMistakes() {
+  try {
+    const entry = { page: 'mistakes' };
+
+    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes')) {
       history.replaceState(entry, '');
     } else {
       history.pushState(entry, '');
@@ -714,7 +758,7 @@ function pushHistoryListening() {
 
 function goBackToHome() {
   try {
-    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening')) {
+    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes')) {
       history.back();
       return;
     }
@@ -793,6 +837,7 @@ function importProgress(file) {
         state.devMode = false;
       }
       state.listening = normalizeListeningStats(state.listening);
+      state.mistakes = normalizeMistakes(state.mistakes);
 
       saveState();
       render();
@@ -828,6 +873,9 @@ function render() {
   } else if (view.name === 'listening-result') {
     renderListeningResult();
     bindListeningResult();
+  } else if (view.name === 'mistakes-result') {
+    renderMistakesResult();
+    bindMistakesResult();
   }
 }
 
@@ -863,6 +911,8 @@ function renderHome() {
           Ошибки уменьшают XP. Подсказка стоит 1 сердечко.
         </p>
       </div>
+
+      ${renderMistakesCard()}
 
       ${renderListeningCard()}
 
@@ -966,11 +1016,135 @@ function bindHome() {
   if (listeningButton) {
     listeningButton.addEventListener('click', startListening);
   }
+
+  const mistakesButton = document.querySelector('[data-mistakes]');
+  if (mistakesButton) {
+    mistakesButton.addEventListener('click', () => startMistakesSession(true));
+  }
 }
 
 function toggleDevMode() {
   state.devMode = !state.devMode;
   saveState();
+  render();
+}
+
+const MISTAKES_SESSION_ID = '__mistakes__';
+
+function getMistakeEntries() {
+  return normalizeMistakes(state.mistakes);
+}
+
+function recordCurrentMistake() {
+  if (!currentLesson || !lessonState) return;
+  if (currentLesson.isMistakesSession) return;
+  if (!lessonExists(currentLesson.id)) return;
+
+  const lesson = window.LESSONS[currentLesson.id];
+  if (!lesson || !Array.isArray(lesson.exercises)) return;
+  if (!lesson.exercises[lessonState.exerciseIndex]) return;
+
+  const entries = getMistakeEntries();
+  const exists = entries.some(entry => {
+    return entry.lessonId === currentLesson.id && entry.exerciseIndex === lessonState.exerciseIndex;
+  });
+
+  if (!exists) {
+    entries.push({
+      lessonId: currentLesson.id,
+      exerciseIndex: lessonState.exerciseIndex
+    });
+  }
+
+  state.mistakes = entries;
+  saveState();
+}
+
+function clearCurrentMistake() {
+  if (!currentLesson || !lessonState) return;
+  if (!currentLesson.isMistakesSession) return;
+
+  const source = Array.isArray(currentLesson.sources)
+    ? currentLesson.sources[lessonState.exerciseIndex]
+    : null;
+
+  if (!source) return;
+
+  state.mistakes = getMistakeEntries().filter(entry => {
+    return !(entry.lessonId === source.lessonId && entry.exerciseIndex === source.exerciseIndex);
+  });
+  saveState();
+}
+
+function renderMistakesCard() {
+  const count = getMistakeEntries().length;
+  if (!count) return '';
+
+  return `
+    <div class="card">
+      <h2>🔁 Повторить ошибки (${count})</h2>
+      <p class="muted">Упражнения из уроков, где ты ошибался. В сессии обычные сердца и XP, а правильно решённое упражнение убирается из списка.</p>
+      <button class="btn btn-blue" data-mistakes type="button">
+        Начать повторение
+      </button>
+    </div>
+  `;
+}
+
+function startMistakesSession(push) {
+  const entries = getMistakeEntries();
+  const exercises = [];
+  const sources = [];
+
+  for (const entry of entries) {
+    const lesson = window.LESSONS[entry.lessonId];
+    const exercise = lesson && Array.isArray(lesson.exercises)
+      ? lesson.exercises[entry.exerciseIndex]
+      : null;
+
+    if (!exercise) continue;
+
+    exercises.push(exercise);
+    sources.push({ lessonId: entry.lessonId, exerciseIndex: entry.exerciseIndex });
+  }
+
+  if (!exercises.length) {
+    goHome();
+    return;
+  }
+
+  currentLesson = {
+    id: MISTAKES_SESSION_ID,
+    title: 'Повторение ошибок',
+    xp: 0,
+    theory: [],
+    exercises,
+    sources,
+    isMistakesSession: true
+  };
+
+  lessonState = {
+    phase: 'exercise',
+    theoryIndex: 0,
+    exerciseIndex: 0,
+    hearts: 5,
+    mistakes: 0,
+    feedback: null,
+    answer: '',
+    buildIndexes: [],
+    buildWords: [],
+    currentOptions: [],
+    match: null,
+    hintShown: false
+  };
+
+  view = { name: 'lesson' };
+
+  if (push) {
+    pushHistoryMistakes();
+  }
+
+  loadExercise();
   render();
 }
 
@@ -1268,7 +1442,7 @@ function renderExercise() {
       <div class="topbar">
         <button id="backBtn" class="back-btn" type="button">← Назад</button>
         <div class="stat">❤️ ${lessonState.hearts}</div>
-        <div class="stat">Задание ${lessonState.exerciseIndex + 1}/${currentLesson.exercises.length}</div>
+        <div class="stat">${currentLesson.isMistakesSession ? '🔁' : 'Задание'} ${lessonState.exerciseIndex + 1}/${currentLesson.exercises.length}</div>
       </div>
 
       <div class="card">
@@ -1488,6 +1662,7 @@ function handleMatchRight(pairIndex) {
     lessonState.match.selectedLeft = null;
 
     if (Object.keys(lessonState.match.matched).length === ex.pairs.length) {
+      clearCurrentMistake();
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Все пары соединены верно!'
@@ -1496,6 +1671,7 @@ function handleMatchRight(pairIndex) {
   } else {
     lessonState.hearts = Math.max(0, lessonState.hearts - 1);
     lessonState.mistakes += 1;
+    recordCurrentMistake();
     lessonState.match.selectedLeft = null;
 
     const wrongText = ex.explainWrong || 'Неверная пара. Попробуй ещё раз.';
@@ -1709,6 +1885,7 @@ function checkAnswer() {
     const ok = userAnswer === ex.answer;
 
     if (ok) {
+      clearCurrentMistake();
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Правильно!'
@@ -1716,6 +1893,7 @@ function checkAnswer() {
     } else {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
+      recordCurrentMistake();
 
       lessonState.feedback = {
         ok: false,
@@ -1731,6 +1909,7 @@ function checkAnswer() {
     const ok = String(lessonState.answer) === String(ex.answer);
 
     if (ok) {
+      clearCurrentMistake();
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Правильно, нашёл ошибку.'
@@ -1738,6 +1917,7 @@ function checkAnswer() {
     } else {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
+      recordCurrentMistake();
 
       const correctToken = ex.tokens.find((token, index) => {
         return String(token.id || index) === String(ex.answer);
@@ -1759,6 +1939,7 @@ function checkAnswer() {
     const ok = userAnswer === ex.answer;
 
     if (ok) {
+      clearCurrentMistake();
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Правильно, нашёл ошибку.'
@@ -1766,6 +1947,7 @@ function checkAnswer() {
     } else {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
+      recordCurrentMistake();
 
       lessonState.feedback = {
         ok: false,
@@ -1782,6 +1964,7 @@ function checkAnswer() {
     const ok = accepted.some(item => normalize(item) === normalize(userAnswer));
 
     if (ok) {
+      clearCurrentMistake();
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Правильно!'
@@ -1789,6 +1972,7 @@ function checkAnswer() {
     } else {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
+      recordCurrentMistake();
 
       lessonState.feedback = {
         ok: false,
@@ -1804,6 +1988,7 @@ function checkAnswer() {
     const ok = normalize(userAnswer) === normalize(ex.answer);
 
     if (ok) {
+      clearCurrentMistake();
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Правильно!'
@@ -1811,6 +1996,7 @@ function checkAnswer() {
     } else {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
+      recordCurrentMistake();
 
       lessonState.feedback = {
         ok: false,
@@ -1835,6 +2021,7 @@ function checkAnswer() {
     const full = gapPlainText(ex.sentence, ex.answer);
 
     if (ok) {
+      clearCurrentMistake();
       lessonState.feedback = {
         ok: true,
         text: ex.explain || `Правильно: ${full}`
@@ -1842,6 +2029,7 @@ function checkAnswer() {
     } else {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
+      recordCurrentMistake();
 
       lessonState.feedback = {
         ok: false,
@@ -1864,6 +2052,7 @@ function checkAnswer() {
     }
 
     if (ok) {
+      clearCurrentMistake();
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Правильно!'
@@ -1871,6 +2060,7 @@ function checkAnswer() {
     } else {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
+      recordCurrentMistake();
 
       lessonState.feedback = {
         ok: false,
@@ -1924,6 +2114,11 @@ function continueAfterFeedback() {
 function completeLesson() {
   if (!currentLesson || !lessonState) return;
 
+  if (currentLesson.isMistakesSession) {
+    completeMistakesSession();
+    return;
+  }
+
   const alreadyCompleted = state.completedLessons.includes(currentLesson.id);
 
   const baseXp = currentLesson.xp || 20;
@@ -1953,6 +2148,62 @@ function completeLesson() {
     perfect: lessonState.mistakes === 0,
     repeated: alreadyCompleted
   };
+}
+
+function completeMistakesSession() {
+  if (!currentLesson || !lessonState) return;
+
+  const total = currentLesson.exercises.length;
+  const baseXp = Math.max(5, total * 2);
+  let earned = Math.max(5, baseXp - lessonState.mistakes * 2);
+
+  if (lessonState.mistakes === 0) {
+    earned += 5;
+  }
+
+  state.xp += earned;
+  markActivity();
+  saveState();
+
+  view = {
+    name: 'mistakes-result',
+    earned,
+    perfect: lessonState.mistakes === 0,
+    total
+  };
+}
+
+function renderMistakesResult() {
+  const remaining = getMistakeEntries().length;
+
+  app.innerHTML = `
+    <div class="container">
+      <div class="card">
+        <h1>${view.perfect ? 'Идеально! 🎉' : 'Повторение ошибок завершено'}</h1>
+        <p><b>Разобрано упражнений: ${view.total}</b></p>
+        <p><b>+${view.earned} XP</b></p>
+        <p>Всего XP: ${state.xp}</p>
+        <p>Серия: ${state.streak} дн.</p>
+        <p>Ошибок за сессию: ${lessonState ? lessonState.mistakes : 0}</p>
+        <p class="muted">
+          ${remaining
+            ? `В списке ошибок осталось упражнений: ${remaining}`
+            : 'Список ошибок пуст — всё разобрано.'}
+        </p>
+      </div>
+
+      <button class="btn btn-green" data-home type="button">
+        На главную
+      </button>
+    </div>
+  `;
+}
+
+function bindMistakesResult() {
+  const homeButton = document.querySelector('[data-home]');
+  if (homeButton) {
+    homeButton.addEventListener('click', goBackToHome);
+  }
 }
 
 function renderResult() {
@@ -1994,18 +2245,21 @@ function bindResult() {
 }
 
 function renderFailed() {
+  const isMistakes = Boolean(currentLesson && currentLesson.isMistakesSession);
+
   app.innerHTML = `
     <div class="container">
       <div class="card">
         <h1>Сердца закончились 💔</h1>
         <p>
-          В строгом режиме 5 ошибок или использованных подсказок завершают урок.
-          Попробуй снова: сначала точность, потом скорость.
+          ${isMistakes
+            ? 'В строгом режиме 5 ошибок или подсказок завершают повторение. Правильно решённые упражнения уже убраны из списка ошибок — попробуй оставшиеся ещё раз.'
+            : 'В строгом режиме 5 ошибок или использованных подсказок завершают урок. Попробуй снова: сначала точность, потом скорость.'}
         </p>
       </div>
 
       <button class="btn btn-red" data-retry type="button">
-        Попробовать снова
+        ${isMistakes ? 'Повторить оставшиеся' : 'Попробовать снова'}
       </button>
 
       <button class="btn btn-green" data-home type="button">
@@ -2024,6 +2278,11 @@ function bindFailed() {
   const retryButton = document.querySelector('[data-retry]');
   if (retryButton) {
     retryButton.addEventListener('click', () => {
+      if (currentLesson && currentLesson.isMistakesSession) {
+        startMistakesSession(false);
+        return;
+      }
+
       openLesson(currentLesson.id);
     });
   }
@@ -2553,7 +2812,7 @@ function confirmListeningExit() {
 
 function goHome() {
   try {
-    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening')) {
+    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes')) {
       history.replaceState(null, '');
     }
   } catch (e) {
@@ -2579,6 +2838,13 @@ function hasLessonProgress() {
 function confirmExit() {
   if (!hasLessonProgress()) {
     goBackToHome();
+    return;
+  }
+
+  if (currentLesson && currentLesson.isMistakesSession) {
+    if (confirm('Выйти из повторения? Уже правильно решённые упражнения убраны из списка ошибок, оставшиеся сохранятся.')) {
+      goBackToHome();
+    }
     return;
   }
 
