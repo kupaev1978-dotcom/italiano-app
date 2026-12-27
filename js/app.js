@@ -5,6 +5,7 @@ let state = loadState();
 let view = { name: 'home' };
 let currentLesson = null;
 let lessonState = null;
+let listeningState = null;
 
 const SPEAK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="speak-wave" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="speak-wave" d="M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
@@ -181,7 +182,7 @@ function startUtterance(text, voices, token) {
   }, 2000);
 }
 
-function speakText(rawText, button) {
+function speakText(rawText, button, options) {
   const text = String(rawText || '').trim();
   if (!text || !button) return;
 
@@ -190,7 +191,9 @@ function speakText(rawText, button) {
     return;
   }
 
-  if (speech.button === button) {
+  const restart = Boolean(options && options.restart);
+
+  if (speech.button === button && !restart) {
     stopSpeaking();
     return;
   }
@@ -231,7 +234,30 @@ function defaultState() {
     streak: 0,
     lastActiveDate: null,
     completedLessons: [],
-    devMode: false
+    devMode: false,
+    listening: {
+      sessions: 0,
+      correct: 0,
+      total: 0,
+      bestPercent: 0,
+      lastDate: null
+    }
+  };
+}
+
+function normalizeListeningStats(raw) {
+  const base = { sessions: 0, correct: 0, total: 0, bestPercent: 0, lastDate: null };
+
+  if (!raw || typeof raw !== 'object') return base;
+
+  const num = value => (typeof value === 'number' && isFinite(value) && value > 0 ? Math.floor(value) : 0);
+
+  return {
+    sessions: num(raw.sessions),
+    correct: num(raw.correct),
+    total: num(raw.total),
+    bestPercent: Math.min(100, num(raw.bestPercent)),
+    lastDate: typeof raw.lastDate === 'string' ? raw.lastDate : null
   };
 }
 
@@ -239,7 +265,9 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
-    return { ...defaultState(), ...JSON.parse(raw) };
+    const loaded = { ...defaultState(), ...JSON.parse(raw) };
+    loaded.listening = normalizeListeningStats(loaded.listening);
+    return loaded;
   } catch (error) {
     return defaultState();
   }
@@ -382,7 +410,8 @@ function normalize(text) {
     .replace(/[\u0300-\u036f]/g, '')
     .trim()
     .replace(/[.,!?;:«»"'’‘]/g, '')
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function splitGapAnswer(answer) {
@@ -671,9 +700,23 @@ function pushHistoryLesson(id) {
   }
 }
 
+function pushHistoryListening() {
+  try {
+    const entry = { page: 'listening' };
+
+    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening')) {
+      history.replaceState(entry, '');
+    } else {
+      history.pushState(entry, '');
+    }
+  } catch (e) {
+    // ignore
+  }
+}
+
 function goBackToHome() {
   try {
-    if (history.state && history.state.page === 'lesson') {
+    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening')) {
       history.back();
       return;
     }
@@ -692,6 +735,7 @@ window.addEventListener('popstate', function (event) {
   } else {
     currentLesson = null;
     lessonState = null;
+    listeningState = null;
     view = { name: 'home' };
     render();
   }
@@ -750,6 +794,7 @@ function importProgress(file) {
       if (typeof state.devMode !== 'boolean') {
         state.devMode = false;
       }
+      state.listening = normalizeListeningStats(state.listening);
 
       saveState();
       render();
@@ -779,6 +824,12 @@ function render() {
   } else if (view.name === 'failed') {
     renderFailed();
     bindFailed();
+  } else if (view.name === 'listening') {
+    renderListening();
+    bindListening();
+  } else if (view.name === 'listening-result') {
+    renderListeningResult();
+    bindListeningResult();
   }
 }
 
@@ -814,6 +865,8 @@ function renderHome() {
           Ошибки уменьшают XP. Подсказка стоит 1 сердечко.
         </p>
       </div>
+
+      ${renderListeningCard()}
 
       ${COURSE.levels.map(level => `
         <section class="card">
@@ -909,6 +962,11 @@ function bindHome() {
   const devButton = document.querySelector('[data-devmode]');
   if (devButton) {
     devButton.addEventListener('click', toggleDevMode);
+  }
+
+  const listeningButton = document.querySelector('[data-listening]');
+  if (listeningButton) {
+    listeningButton.addEventListener('click', startListening);
   }
 }
 
@@ -1973,9 +2031,516 @@ function bindFailed() {
   }
 }
 
+const LISTENING_SESSION_SIZE = 10;
+
+function cleanPhraseText(value) {
+  return String(value || '')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .trim();
+}
+
+function isItalianPhrase(text) {
+  const value = String(text || '');
+  if (!value) return false;
+  if (/[А-Яа-яЁё]/.test(value)) return false;
+  return /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(value);
+}
+
+function isRussianPhrase(text) {
+  return /[А-Яа-яЁё]/.test(String(text || ''));
+}
+
+function isDictatablePhrase(phrase) {
+  if (!phrase) return false;
+  if (/[\/—–]/.test(phrase.it)) return false;
+  if (phrase.it.length > 60) return false;
+  if (phrase.it.split(/\s+/).length > 8) return false;
+  return true;
+}
+
+function extractListeningPhrases() {
+  const phrases = [];
+  const seen = new Set();
+
+  if (!window.LESSONS || !Array.isArray(state.completedLessons)) {
+    return phrases;
+  }
+
+  const add = (itRaw, ruRaw) => {
+    const it = cleanPhraseText(itRaw);
+    const ru = cleanPhraseText(ruRaw);
+
+    if (!isItalianPhrase(it) || !isRussianPhrase(ru)) return;
+    if (it.length > 100 || ru.length > 140) return;
+
+    const key = it.toLowerCase();
+    if (seen.has(key)) return;
+
+    seen.add(key);
+    phrases.push({ it, ru });
+  };
+
+  for (const lessonId of state.completedLessons) {
+    const lesson = window.LESSONS[lessonId];
+    if (!lesson || !Array.isArray(lesson.theory)) continue;
+
+    for (const item of lesson.theory) {
+      if (!item) continue;
+
+      if (Array.isArray(item.examples)) {
+        for (const example of item.examples) {
+          if (!example || typeof example !== 'object') continue;
+          add(example.it || example.italian || example.text, example.ru || example.translation);
+        }
+      }
+
+      if (Array.isArray(item.dialog)) {
+        for (const line of item.dialog) {
+          if (!line || typeof line !== 'object') continue;
+          add(line.text || line.it || line.italian, line.ru || line.translation);
+        }
+      }
+    }
+  }
+
+  return phrases;
+}
+
+function getListeningPoolInfo() {
+  const pool = extractListeningPhrases();
+  const translations = [...new Set(pool.map(phrase => phrase.ru))];
+  const ready = speech.supported && pool.length >= 4 && translations.length >= 4;
+
+  let hint = '';
+  if (!speech.supported) {
+    hint = 'Озвучка не поддерживается на этом устройстве.';
+  } else if (!pool.length) {
+    hint = 'Пройди хотя бы один урок — фразы из пройденных уроков появятся здесь.';
+  } else if (!ready) {
+    hint = 'Нужно хотя бы 4 разные фразы из пройденных уроков — пройди ещё один урок.';
+  }
+
+  return { pool, translations, ready, hint };
+}
+
+function listeningStatsSummary() {
+  const stats = state.listening || normalizeListeningStats(null);
+  if (!stats.total) return '';
+
+  const accuracy = Math.round(stats.correct * 100 / stats.total);
+  const best = stats.bestPercent > 0 ? ` · лучший результат: ${stats.bestPercent}%` : '';
+
+  return `Тренировок: ${stats.sessions} · Правильно: ${stats.correct} из ${stats.total} (${accuracy}%)${best}`;
+}
+
+function renderListeningCard() {
+  const info = getListeningPoolInfo();
+  const summary = listeningStatsSummary();
+
+  return `
+    <div class="card listening-card">
+      <h2>🎧 Аудирование</h2>
+      <p class="muted">Слушай фразы из уже пройденных уроков и выбирай перевод или вписывай то, что услышал(а).</p>
+      ${summary ? `<p class="listening-summary">${escapeHtml(summary)}</p>` : ''}
+      <button class="btn ${info.ready ? 'btn-blue' : 'btn-disabled'}" data-listening type="button" ${info.ready ? '' : 'disabled'}>
+        Начать аудирование
+      </button>
+      ${info.hint ? `<p class="muted listening-hint">${escapeHtml(info.hint)}</p>` : ''}
+    </div>
+  `;
+}
+
+function buildListeningQuestions(pool, translations) {
+  const picked = shuffle(pool).slice(0, Math.min(LISTENING_SESSION_SIZE, pool.length));
+  const dictationFlags = picked.map((phrase, index) => isDictatablePhrase(phrase) && index % 2 === 1);
+
+  if (picked.length && !dictationFlags.some(Boolean)) {
+    const dictatableIndex = picked.findIndex(isDictatablePhrase);
+    if (dictatableIndex !== -1) dictationFlags[dictatableIndex] = true;
+  }
+
+  return picked.map((phrase, index) => {
+    if (dictationFlags[index]) {
+      return { phrase, mode: 'dictate', options: [] };
+    }
+
+    const wrong = shuffle(translations.filter(ru => ru !== phrase.ru)).slice(0, 3);
+
+    return {
+      phrase,
+      mode: 'translate',
+      options: shuffle([phrase.ru, ...wrong])
+    };
+  });
+}
+
+function startListening() {
+  const info = getListeningPoolInfo();
+  if (!info.ready) return;
+
+  listeningState = {
+    questions: buildListeningQuestions(info.pool, info.translations),
+    index: 0,
+    answer: '',
+    feedback: null,
+    mistakes: [],
+    correct: 0,
+    autoPlay: true,
+    earned: 0,
+    percent: 0
+  };
+
+  view = { name: 'listening' };
+  pushHistoryListening();
+  render();
+}
+
+function currentListeningQuestion() {
+  if (!listeningState) return null;
+  return listeningState.questions[listeningState.index] || null;
+}
+
+function renderListening() {
+  const question = currentListeningQuestion();
+
+  if (!listeningState || !question) {
+    goHome();
+    return;
+  }
+
+  const total = listeningState.questions.length;
+  const locked = Boolean(listeningState.feedback);
+  const prompt = question.mode === 'dictate'
+    ? 'Прослушай фразу и напиши, что услышал(а)'
+    : 'Прослушай фразу и выбери её перевод';
+
+  let taskHtml = '';
+
+  if (question.mode === 'translate') {
+    taskHtml = `
+      <div class="options">
+        ${question.options.map((option, index) => `
+          <button
+            type="button"
+            class="option ${listeningState.answer === option ? 'selected' : ''}"
+            data-listen-choice="${index}"
+            ${locked ? 'disabled' : ''}
+          >
+            ${escapeHtml(option)}
+          </button>
+        `).join('')}
+      </div>
+    `;
+  } else {
+    taskHtml = `
+      <input
+        id="listenInput"
+        class="input"
+        type="text"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="Напиши фразу по-итальянски"
+        value="${escapeHtml(listeningState.answer)}"
+        ${locked ? 'disabled' : ''}
+      >
+    `;
+  }
+
+  const feedbackHtml = listeningState.feedback
+    ? `
+      <div class="feedback ${listeningState.feedback.ok ? 'good' : 'bad'}">
+        ${escapeHtml(listeningState.feedback.text)}
+      </div>
+    `
+    : '';
+
+  let actionHtml;
+
+  if (listeningState.feedback) {
+    const isLast = listeningState.index === total - 1;
+    actionHtml = `
+      <button id="listenNextBtn" class="btn ${listeningState.feedback.ok ? 'btn-green' : 'btn-red'}" type="button">
+        ${isLast ? 'Показать результат' : 'Дальше'}
+      </button>
+    `;
+  } else {
+    const canCheck = Boolean(String(listeningState.answer || '').trim());
+    actionHtml = `
+      <button id="listenCheckBtn" class="btn btn-green ${canCheck ? '' : 'btn-disabled'}" type="button" ${canCheck ? '' : 'disabled'}>
+        Проверить
+      </button>
+    `;
+  }
+
+  app.innerHTML = `
+    <div class="container">
+      <div class="topbar">
+        <button id="listenExitBtn" class="back-btn" type="button">← Выход</button>
+        <div class="stat">🎧 ${listeningState.index + 1}/${total}</div>
+      </div>
+
+      <div class="card">
+        <h2>${prompt}</h2>
+        <button
+          id="listenRepeatBtn"
+          class="btn btn-blue listen-repeat-btn"
+          type="button"
+          aria-label="Прослушать ещё раз"
+          title="Прослушать ещё раз"
+        >
+          ${SPEAK_ICON}<span>Повторить</span>
+        </button>
+        ${taskHtml}
+      </div>
+
+      ${feedbackHtml}
+      ${actionHtml}
+    </div>
+  `;
+}
+
+function bindListening() {
+  const exitButton = document.getElementById('listenExitBtn');
+  if (exitButton) {
+    exitButton.addEventListener('click', confirmListeningExit);
+  }
+
+  const repeatButton = document.getElementById('listenRepeatBtn');
+  if (repeatButton) {
+    repeatButton.addEventListener('click', () => {
+      const question = currentListeningQuestion();
+      if (question) {
+        speakText(question.phrase.it, repeatButton, { restart: true });
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-listen-choice]').forEach(button => {
+    button.addEventListener('click', () => {
+      if (!listeningState || listeningState.feedback) return;
+
+      const question = currentListeningQuestion();
+      if (!question) return;
+
+      const option = question.options[Number(button.dataset.listenChoice)];
+      if (option === undefined) return;
+
+      listeningState.answer = option;
+      render();
+    });
+  });
+
+  const input = document.getElementById('listenInput');
+  if (input) {
+    input.addEventListener('input', () => {
+      if (!listeningState) return;
+
+      listeningState.answer = input.value;
+
+      const checkButton = document.getElementById('listenCheckBtn');
+      if (checkButton) {
+        const enabled = Boolean(listeningState.answer.trim());
+        checkButton.disabled = !enabled;
+        checkButton.classList.toggle('btn-disabled', !enabled);
+      }
+    });
+
+    input.addEventListener('keydown', event => {
+      if (event.key !== 'Enter') return;
+      if (!listeningState || listeningState.feedback) return;
+      if (!String(listeningState.answer || '').trim()) return;
+
+      event.preventDefault();
+      checkListeningAnswer();
+    });
+  }
+
+  const checkButton = document.getElementById('listenCheckBtn');
+  if (checkButton) {
+    checkButton.addEventListener('click', checkListeningAnswer);
+  }
+
+  const nextButton = document.getElementById('listenNextBtn');
+  if (nextButton) {
+    nextButton.addEventListener('click', nextListeningQuestion);
+  }
+
+  if (listeningState && listeningState.autoPlay) {
+    listeningState.autoPlay = false;
+
+    const question = currentListeningQuestion();
+    if (question && repeatButton) {
+      speakText(question.phrase.it, repeatButton, { restart: true });
+    }
+  }
+}
+
+function checkListeningAnswer() {
+  if (!listeningState || listeningState.feedback) return;
+
+  const question = currentListeningQuestion();
+  if (!question) return;
+
+  const userAnswer = String(listeningState.answer || '').trim();
+  if (!userAnswer) return;
+
+  const ok = question.mode === 'translate'
+    ? userAnswer === question.phrase.ru
+    : normalize(userAnswer) === normalize(question.phrase.it);
+
+  if (ok) {
+    listeningState.correct += 1;
+    listeningState.feedback = {
+      ok: true,
+      text: `Правильно! ${question.phrase.it} — ${question.phrase.ru}`
+    };
+  } else {
+    listeningState.mistakes.push({
+      it: question.phrase.it,
+      ru: question.phrase.ru,
+      userAnswer,
+      mode: question.mode
+    });
+
+    listeningState.feedback = {
+      ok: false,
+      text: question.mode === 'translate'
+        ? `Правильный перевод: ${question.phrase.ru}. Фраза: ${question.phrase.it}. Ты выбрал(а): ${userAnswer}`
+        : `Ты написал(а): ${userAnswer}. Правильно: ${question.phrase.it} — ${question.phrase.ru}`
+    };
+  }
+
+  render();
+}
+
+function nextListeningQuestion() {
+  if (!listeningState || !listeningState.feedback) return;
+
+  if (listeningState.index + 1 < listeningState.questions.length) {
+    listeningState.index += 1;
+    listeningState.answer = '';
+    listeningState.feedback = null;
+    listeningState.autoPlay = true;
+    render();
+    return;
+  }
+
+  finishListening();
+}
+
+function finishListening() {
+  if (!listeningState) return;
+
+  const total = listeningState.questions.length;
+  const correct = listeningState.correct;
+  const percent = total ? Math.round(correct * 100 / total) : 0;
+  const earned = correct * 2 + (total > 0 && correct === total ? 5 : 0);
+  const stats = normalizeListeningStats(state.listening);
+
+  stats.sessions += 1;
+  stats.correct += correct;
+  stats.total += total;
+  stats.bestPercent = Math.max(stats.bestPercent, percent);
+  stats.lastDate = todayISO();
+
+  state.listening = stats;
+  state.xp += earned;
+  markActivity();
+  saveState();
+
+  listeningState.earned = earned;
+  listeningState.percent = percent;
+
+  view = { name: 'listening-result' };
+  render();
+}
+
+function renderListeningResult() {
+  if (!listeningState) {
+    goHome();
+    return;
+  }
+
+  const total = listeningState.questions.length;
+  const correct = listeningState.correct;
+  const percent = listeningState.percent;
+  const stats = state.listening || normalizeListeningStats(null);
+  const accuracy = stats.total ? Math.round(stats.correct * 100 / stats.total) : 0;
+
+  const mistakesHtml = listeningState.mistakes.length
+    ? `
+      <div class="card listening-review">
+        <h2>Разбор ошибок</h2>
+        ${listeningState.mistakes.map(mistake => `
+          <div class="listen-mistake">
+            <div class="listen-mistake-phrase">
+              <b>${escapeHtml(mistake.it)}</b>
+              ${speakButton(mistake.it)}
+            </div>
+            <div class="muted">${escapeHtml(mistake.ru)}</div>
+            <div class="listen-mistake-answer">
+              ${mistake.mode === 'translate' ? 'Выбрано' : 'Написано'}: ${escapeHtml(mistake.userAnswer || '—')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `
+    : `
+      <div class="card listening-review">
+        <h2>Разбор ошибок</h2>
+        <p>Ошибок нет — отличная работа! 🎉</p>
+      </div>
+    `;
+
+  app.innerHTML = `
+    <div class="container">
+      <div class="card">
+        <h1>Аудирование завершено 🎧</h1>
+        <p><b>Правильно: ${correct} из ${total} (${percent}%)</b></p>
+        <p><b>+${listeningState.earned} XP</b></p>
+        <p>Всего XP: ${state.xp}</p>
+        <p class="muted">За все тренировки: ${stats.correct} из ${stats.total} (${accuracy}%), лучший результат — ${stats.bestPercent}%</p>
+      </div>
+
+      ${mistakesHtml}
+
+      <button class="btn btn-green" data-listening-retry type="button">Ещё раз</button>
+      <button class="btn btn-blue" data-home type="button">На главную</button>
+    </div>
+  `;
+}
+
+function bindListeningResult() {
+  const retryButton = document.querySelector('[data-listening-retry]');
+  if (retryButton) {
+    retryButton.addEventListener('click', startListening);
+  }
+
+  const homeButton = document.querySelector('[data-home]');
+  if (homeButton) {
+    homeButton.addEventListener('click', goBackToHome);
+  }
+}
+
+function confirmListeningExit() {
+  if (!listeningState) {
+    goHome();
+    return;
+  }
+
+  const started = listeningState.index > 0 || Boolean(listeningState.feedback);
+
+  if (!started || confirm('Выйти из аудирования? Результат этой тренировки не сохранится.')) {
+    goBackToHome();
+  }
+}
+
 function goHome() {
   try {
-    if (history.state && history.state.page === 'lesson') {
+    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening')) {
       history.replaceState(null, '');
     }
   } catch (e) {
@@ -2021,6 +2586,10 @@ try {
   history.replaceState(null, '');
 } catch (e) {
   // ignore
+}
+
+if (speech.supported) {
+  loadSpeechVoices();
 }
 
 render();

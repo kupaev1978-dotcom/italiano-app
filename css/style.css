@@ -702,3 +702,77 @@ code {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
+.listen-repeat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.listen-repeat-btn svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.listen-repeat-btn .speak-wave {
+  opacity: 0.45;
+  transition: opacity 0.15s ease;
+}
+
+.listen-repeat-btn.speaking .speak-wave {
+  opacity: 1;
+  animation: speak-wave 0.8s ease-in-out infinite;
+}
+
+.listen-repeat-btn.speaking .speak-wave + .speak-wave {
+  animation-delay: 0.2s;
+}
+
+.listening-summary {
+  color: var(--blue-dark);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.listening-hint {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.listen-mistake {
+  border-top: 2px solid var(--border);
+  padding: 12px 0;
+}
+
+.listen-mistake:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.listen-mistake:last-child {
+  padding-bottom: 0;
+}
+
+.listen-mistake-phrase {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  line-height: 1.4;
+}
+
+.listen-mistake-phrase .speak-btn {
+  margin-left: 4px;
+}
+
+.listen-mistake-answer {
+  margin-top: 6px;
+  color: #b00020;
+  font-size: 14px;
+  line-height: 1.35;
+}
