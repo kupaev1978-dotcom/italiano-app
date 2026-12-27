@@ -1,4 +1,9 @@
 const STORAGE_KEY = 'italiano-progress-v1';
+const DAILY_GOALS = [20, 50, 100];
+const MONTH_NAMES = [
+  'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+  'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+];
 const app = document.getElementById('app');
 
 let state = loadState();
@@ -6,6 +11,7 @@ let view = { name: 'home' };
 let currentLesson = null;
 let lessonState = null;
 let listeningState = null;
+let profileMonth = null;
 
 const SPEAK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="speak-wave" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="speak-wave" d="M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
@@ -230,7 +236,12 @@ function defaultState() {
   return {
     xp: 0,
     streak: 0,
-    lastActiveDate: null,
+    dailyGoal: DAILY_GOALS[0],
+    days: {},
+    answers: {
+      correct: 0,
+      total: 0
+    },
     completedLessons: [],
     mistakes: [],
     devMode: false,
@@ -242,6 +253,39 @@ function defaultState() {
       lastDate: null
     }
   };
+}
+
+function normalizeDailyGoal(value) {
+  const num = Number(value);
+  return DAILY_GOALS.includes(num) ? num : DAILY_GOALS[0];
+}
+
+function normalizeDays(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+
+  const result = {};
+
+  for (const key of Object.keys(raw)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) continue;
+
+    const value = Number(raw[key]);
+    if (!isFinite(value) || value <= 0) continue;
+
+    result[key] = Math.floor(value);
+  }
+
+  return result;
+}
+
+function normalizeAnswers(raw) {
+  const base = { correct: 0, total: 0 };
+  if (!raw || typeof raw !== 'object') return base;
+
+  const num = value => (typeof value === 'number' && isFinite(value) && value > 0 ? Math.floor(value) : 0);
+  const total = num(raw.total);
+  const correct = Math.min(total, num(raw.correct));
+
+  return { correct, total };
 }
 
 function normalizeMistakes(raw) {
@@ -295,6 +339,10 @@ function loadState() {
     const loaded = { ...defaultState(), ...JSON.parse(raw) };
     loaded.listening = normalizeListeningStats(loaded.listening);
     loaded.mistakes = normalizeMistakes(loaded.mistakes);
+    loaded.dailyGoal = normalizeDailyGoal(loaded.dailyGoal);
+    loaded.days = normalizeDays(loaded.days);
+    loaded.answers = normalizeAnswers(loaded.answers);
+    loaded.streak = computeStreak(loaded.days, loaded.dailyGoal);
     return loaded;
   } catch (error) {
     return defaultState();
@@ -309,28 +357,82 @@ function pad(n) {
   return String(n).padStart(2, '0');
 }
 
+function formatDateISO(date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 function todayISO() {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return formatDateISO(new Date());
 }
 
 function yesterdayISO() {
   const d = new Date();
   d.setDate(d.getDate() - 1);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return formatDateISO(d);
 }
 
-function hasActiveStreak() {
-  return state.lastActiveDate === todayISO() || state.lastActiveDate === yesterdayISO();
+function shiftISO(iso, delta) {
+  const parts = String(iso).split('-').map(Number);
+  const date = new Date(parts[0], parts[1] - 1, parts[2]);
+  date.setDate(date.getDate() + delta);
+  return formatDateISO(date);
 }
 
-function markActivity() {
+function computeStreak(days, goal) {
+  const map = days && typeof days === 'object' ? days : {};
+  const target = normalizeDailyGoal(goal);
+  const met = iso => (Number(map[iso]) || 0) >= target;
+
+  const today = todayISO();
+  let cursor = met(today) ? today : (met(yesterdayISO()) ? yesterdayISO() : null);
+
+  if (!cursor) return 0;
+
+  let streak = 0;
+
+  while (met(cursor)) {
+    streak += 1;
+    cursor = shiftISO(cursor, -1);
+  }
+
+  return streak;
+}
+
+function getDailyGoal() {
+  return normalizeDailyGoal(state.dailyGoal);
+}
+
+function getStreak() {
+  return computeStreak(state.days, getDailyGoal());
+}
+
+function getTodayXp() {
+  const days = normalizeDays(state.days);
+  return days[todayISO()] || 0;
+}
+
+function addXp(amount) {
+  const gained = Math.max(0, Math.floor(Number(amount) || 0));
+  const days = normalizeDays(state.days);
   const today = todayISO();
 
-  if (state.lastActiveDate !== today) {
-    state.streak = state.lastActiveDate === yesterdayISO() ? state.streak + 1 : 1;
-    state.lastActiveDate = today;
+  if (gained > 0) {
+    days[today] = (days[today] || 0) + gained;
+    state.days = days;
+    state.xp = (Number(state.xp) || 0) + gained;
+  } else {
+    state.days = days;
   }
+
+  state.streak = getStreak();
+}
+
+function recordAnswer(ok) {
+  const answers = normalizeAnswers(state.answers);
+  answers.total += 1;
+  if (ok) answers.correct += 1;
+  state.answers = answers;
+  saveState();
 }
 
 function getAllLessons() {
@@ -756,9 +858,23 @@ function pushHistoryMistakes() {
   }
 }
 
+function pushHistoryProfile() {
+  try {
+    const entry = { page: 'profile' };
+
+    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes' || history.state.page === 'profile')) {
+      history.replaceState(entry, '');
+    } else {
+      history.pushState(entry, '');
+    }
+  } catch (e) {
+    // ignore
+  }
+}
+
 function goBackToHome() {
   try {
-    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes')) {
+    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes' || history.state.page === 'profile')) {
       history.back();
       return;
     }
@@ -778,6 +894,7 @@ window.addEventListener('popstate', function (event) {
     currentLesson = null;
     lessonState = null;
     listeningState = null;
+    profileMonth = null;
     view = { name: 'home' };
     render();
   }
@@ -827,17 +944,18 @@ function importProgress(file) {
       if (!Array.isArray(state.completedLessons)) {
         state.completedLessons = [];
       }
-      if (typeof state.xp !== 'number') {
+      if (typeof state.xp !== 'number' || !isFinite(state.xp) || state.xp < 0) {
         state.xp = 0;
-      }
-      if (typeof state.streak !== 'number') {
-        state.streak = 0;
       }
       if (typeof state.devMode !== 'boolean') {
         state.devMode = false;
       }
       state.listening = normalizeListeningStats(state.listening);
       state.mistakes = normalizeMistakes(state.mistakes);
+      state.dailyGoal = normalizeDailyGoal(state.dailyGoal);
+      state.days = normalizeDays(state.days);
+      state.answers = normalizeAnswers(state.answers);
+      state.streak = computeStreak(state.days, state.dailyGoal);
 
       saveState();
       render();
@@ -876,6 +994,9 @@ function render() {
   } else if (view.name === 'mistakes-result') {
     renderMistakesResult();
     bindMistakesResult();
+  } else if (view.name === 'profile') {
+    renderProfile();
+    bindProfile();
   }
 }
 
@@ -894,7 +1015,7 @@ function renderHome() {
 
   const lessons = getAllLessons();
   const completedCount = lessons.filter(lesson => state.completedLessons.includes(lesson.id)).length;
-  const streak = hasActiveStreak() ? state.streak : 0;
+  const streak = getStreak();
 
   app.innerHTML = `
     <div class="container">
@@ -902,6 +1023,7 @@ function renderHome() {
         <div class="stat">⚡ ${state.xp} XP</div>
         <div class="stat">🔥 ${streak} дн.</div>
         <div class="stat">✅ ${completedCount}/${lessons.length}</div>
+        <button class="stat stat-btn" data-profile type="button">📊 Профиль</button>
       </div>
 
       <div class="card">
@@ -1020,6 +1142,11 @@ function bindHome() {
   const mistakesButton = document.querySelector('[data-mistakes]');
   if (mistakesButton) {
     mistakesButton.addEventListener('click', () => startMistakesSession(true));
+  }
+
+  const profileButton = document.querySelector('[data-profile]');
+  if (profileButton) {
+    profileButton.addEventListener('click', openProfile);
   }
 }
 
@@ -1146,6 +1273,194 @@ function startMistakesSession(push) {
 
   loadExercise();
   render();
+}
+
+function openProfile() {
+  const now = new Date();
+  profileMonth = { year: now.getFullYear(), month: now.getMonth() };
+  view = { name: 'profile' };
+  pushHistoryProfile();
+  render();
+}
+
+function setDailyGoal(value) {
+  state.dailyGoal = normalizeDailyGoal(value);
+  state.streak = getStreak();
+  saveState();
+  render();
+}
+
+function shiftProfileMonth(delta) {
+  if (!profileMonth) return;
+
+  const date = new Date(profileMonth.year, profileMonth.month + delta, 1);
+  const now = new Date();
+
+  if (date.getFullYear() * 12 + date.getMonth() > now.getFullYear() * 12 + now.getMonth()) {
+    return;
+  }
+
+  profileMonth = { year: date.getFullYear(), month: date.getMonth() };
+  render();
+}
+
+function renderCalendar() {
+  if (!profileMonth) {
+    const now = new Date();
+    profileMonth = { year: now.getFullYear(), month: now.getMonth() };
+  }
+
+  const year = profileMonth.year;
+  const month = profileMonth.month;
+  const days = normalizeDays(state.days);
+  const goal = getDailyGoal();
+  const today = todayISO();
+  const now = new Date();
+  const currentKey = now.getFullYear() * 12 + now.getMonth();
+  const monthKey = year * 12 + month;
+  const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells = [];
+
+  for (let i = 0; i < firstWeekday; i++) {
+    cells.push('<div class="calendar-day empty"></div>');
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const iso = `${year}-${pad(month + 1)}-${pad(day)}`;
+    const xp = days[iso] || 0;
+    const classes = ['calendar-day'];
+
+    if (xp > 0) classes.push('studied');
+    if (xp >= goal) classes.push('goal');
+    if (iso === today) classes.push('today');
+    if (iso > today) classes.push('future');
+
+    const title = xp > 0 ? `${day}: ${xp} XP` : `${day}: занятий не было`;
+
+    cells.push(`<div class="${classes.join(' ')}" title="${escapeHtml(title)}">${day}</div>`);
+  }
+
+  return `
+    <div class="card profile-calendar">
+      <div class="calendar-head">
+        <button type="button" class="calendar-nav" data-calendar-prev aria-label="Предыдущий месяц">‹</button>
+        <h2>${MONTH_NAMES[month]} ${year}</h2>
+        <button type="button" class="calendar-nav" data-calendar-next aria-label="Следующий месяц" ${monthKey >= currentKey ? 'disabled' : ''}>›</button>
+      </div>
+      <div class="calendar-weekdays">
+        ${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(day => `<div class="calendar-weekday">${day}</div>`).join('')}
+      </div>
+      <div class="calendar-grid">
+        ${cells.join('')}
+      </div>
+      <p class="muted calendar-hint">Голубым отмечены дни занятий, зелёным — дни, когда достигнута дневная цель.</p>
+    </div>
+  `;
+}
+
+function renderProfile() {
+  const goal = getDailyGoal();
+  const todayXp = getTodayXp();
+  const percent = Math.min(100, Math.round(todayXp * 100 / goal));
+  const streak = getStreak();
+  const lessons = getAllLessons();
+  const completedCount = lessons.filter(lesson => state.completedLessons.includes(lesson.id)).length;
+  const answers = normalizeAnswers(state.answers);
+  const accuracy = answers.total ? Math.round(answers.correct * 100 / answers.total) : 0;
+  const radius = 52;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - percent / 100);
+  const goalReached = todayXp >= goal;
+
+  app.innerHTML = `
+    <div class="container">
+      <div class="topbar">
+        <button id="profileBackBtn" class="back-btn" type="button">← Назад</button>
+        <div class="stat">📊 Профиль</div>
+      </div>
+
+      <div class="card profile-today">
+        <h2>Дневная цель</h2>
+        <div class="goal-ring-wrap">
+          <svg class="goal-ring" viewBox="0 0 120 120" role="img" aria-label="Прогресс за сегодня: ${percent}%">
+            <circle class="goal-ring-bg" cx="60" cy="60" r="${radius}"></circle>
+            <circle class="goal-ring-fill ${percent === 0 ? 'empty' : ''} ${goalReached ? 'done' : ''}" cx="60" cy="60" r="${radius}" stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}"></circle>
+            <text x="60" y="57" text-anchor="middle" class="goal-ring-percent">${percent}%</text>
+            <text x="60" y="76" text-anchor="middle" class="goal-ring-xp">${todayXp} / ${goal} XP</text>
+          </svg>
+        </div>
+        <p class="${goalReached ? 'goal-done' : 'muted goal-remaining'}">
+          ${goalReached
+            ? `Цель на сегодня достигнута! 🔥 Серия: ${streak} дн.`
+            : `Сегодня: ${todayXp} из ${goal} XP. До цели осталось ${goal - todayXp} XP.`}
+        </p>
+        <div class="goal-options" role="group" aria-label="Ежедневная цель по XP">
+          ${DAILY_GOALS.map(value => `
+            <button
+              type="button"
+              class="goal-option ${value === goal ? 'active' : ''}"
+              data-goal="${value}"
+              aria-pressed="${value === goal ? 'true' : 'false'}"
+            >
+              ${value} XP
+            </button>
+          `).join('')}
+        </div>
+        <p class="muted profile-note">Серия засчитывается за день, когда набрано достаточно XP для дневной цели.</p>
+      </div>
+
+      <div class="card">
+        <h2>Статистика</h2>
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-tile-value">${state.xp}</div>
+            <div class="stat-tile-label">Всего XP</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-value">${completedCount}/${lessons.length}</div>
+            <div class="stat-tile-label">Пройдено уроков</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-value">${answers.total ? accuracy + '%' : '—'}</div>
+            <div class="stat-tile-label">Точность ответов</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-value">${streak}</div>
+            <div class="stat-tile-label">Серия, дн.</div>
+          </div>
+        </div>
+        <p class="muted profile-answers">
+          ${answers.total
+            ? `Правильных ответов: ${answers.correct} из ${answers.total}`
+            : 'Ответов пока нет — начни урок, и точность появится здесь.'}
+        </p>
+      </div>
+
+      ${renderCalendar()}
+    </div>
+  `;
+}
+
+function bindProfile() {
+  const backButton = document.getElementById('profileBackBtn');
+  if (backButton) {
+    backButton.addEventListener('click', goBackToHome);
+  }
+
+  document.querySelectorAll('[data-goal]').forEach(button => {
+    button.addEventListener('click', () => setDailyGoal(Number(button.dataset.goal)));
+  });
+
+  const prevButton = document.querySelector('[data-calendar-prev]');
+  if (prevButton) {
+    prevButton.addEventListener('click', () => shiftProfileMonth(-1));
+  }
+
+  const nextButton = document.querySelector('[data-calendar-next]');
+  if (nextButton) {
+    nextButton.addEventListener('click', () => shiftProfileMonth(1));
+  }
 }
 
 function renderLesson() {
@@ -1663,6 +1978,7 @@ function handleMatchRight(pairIndex) {
 
     if (Object.keys(lessonState.match.matched).length === ex.pairs.length) {
       clearCurrentMistake();
+      recordAnswer(true);
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Все пары соединены верно!'
@@ -1672,6 +1988,7 @@ function handleMatchRight(pairIndex) {
     lessonState.hearts = Math.max(0, lessonState.hearts - 1);
     lessonState.mistakes += 1;
     recordCurrentMistake();
+    recordAnswer(false);
     lessonState.match.selectedLeft = null;
 
     const wrongText = ex.explainWrong || 'Неверная пара. Попробуй ещё раз.';
@@ -1886,6 +2203,7 @@ function checkAnswer() {
 
     if (ok) {
       clearCurrentMistake();
+      recordAnswer(true);
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Правильно!'
@@ -1894,6 +2212,7 @@ function checkAnswer() {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
       recordCurrentMistake();
+      recordAnswer(false);
 
       lessonState.feedback = {
         ok: false,
@@ -1910,6 +2229,7 @@ function checkAnswer() {
 
     if (ok) {
       clearCurrentMistake();
+      recordAnswer(true);
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Правильно, нашёл ошибку.'
@@ -1918,6 +2238,7 @@ function checkAnswer() {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
       recordCurrentMistake();
+      recordAnswer(false);
 
       const correctToken = ex.tokens.find((token, index) => {
         return String(token.id || index) === String(ex.answer);
@@ -1940,6 +2261,7 @@ function checkAnswer() {
 
     if (ok) {
       clearCurrentMistake();
+      recordAnswer(true);
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Правильно, нашёл ошибку.'
@@ -1948,6 +2270,7 @@ function checkAnswer() {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
       recordCurrentMistake();
+      recordAnswer(false);
 
       lessonState.feedback = {
         ok: false,
@@ -1965,6 +2288,7 @@ function checkAnswer() {
 
     if (ok) {
       clearCurrentMistake();
+      recordAnswer(true);
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Правильно!'
@@ -1973,6 +2297,7 @@ function checkAnswer() {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
       recordCurrentMistake();
+      recordAnswer(false);
 
       lessonState.feedback = {
         ok: false,
@@ -1989,6 +2314,7 @@ function checkAnswer() {
 
     if (ok) {
       clearCurrentMistake();
+      recordAnswer(true);
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Правильно!'
@@ -1997,6 +2323,7 @@ function checkAnswer() {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
       recordCurrentMistake();
+      recordAnswer(false);
 
       lessonState.feedback = {
         ok: false,
@@ -2022,6 +2349,7 @@ function checkAnswer() {
 
     if (ok) {
       clearCurrentMistake();
+      recordAnswer(true);
       lessonState.feedback = {
         ok: true,
         text: ex.explain || `Правильно: ${full}`
@@ -2030,6 +2358,7 @@ function checkAnswer() {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
       recordCurrentMistake();
+      recordAnswer(false);
 
       lessonState.feedback = {
         ok: false,
@@ -2053,6 +2382,7 @@ function checkAnswer() {
 
     if (ok) {
       clearCurrentMistake();
+      recordAnswer(true);
       lessonState.feedback = {
         ok: true,
         text: ex.explain || 'Правильно!'
@@ -2061,6 +2391,7 @@ function checkAnswer() {
       lessonState.hearts = Math.max(0, lessonState.hearts - 1);
       lessonState.mistakes += 1;
       recordCurrentMistake();
+      recordAnswer(false);
 
       lessonState.feedback = {
         ok: false,
@@ -2138,8 +2469,7 @@ function completeLesson() {
     state.completedLessons.push(currentLesson.id);
   }
 
-  state.xp += earned;
-  markActivity();
+  addXp(earned);
   saveState();
 
   view = {
@@ -2161,8 +2491,7 @@ function completeMistakesSession() {
     earned += 5;
   }
 
-  state.xp += earned;
-  markActivity();
+  addXp(earned);
   saveState();
 
   view = {
@@ -2183,7 +2512,7 @@ function renderMistakesResult() {
         <p><b>Разобрано упражнений: ${view.total}</b></p>
         <p><b>+${view.earned} XP</b></p>
         <p>Всего XP: ${state.xp}</p>
-        <p>Серия: ${state.streak} дн.</p>
+        <p>Серия: ${getStreak()} дн.</p>
         <p>Ошибок за сессию: ${lessonState ? lessonState.mistakes : 0}</p>
         <p class="muted">
           ${remaining
@@ -2215,7 +2544,7 @@ function renderResult() {
         </h1>
         <p><b>+${view.earned} XP</b></p>
         <p>Всего XP: ${state.xp}</p>
-        <p>Серия: ${state.streak} дн.</p>
+        <p>Серия: ${getStreak()} дн.</p>
         <p>Ошибок за урок: ${lessonState ? lessonState.mistakes : 0}</p>
       </div>
 
@@ -2663,6 +2992,8 @@ function checkListeningAnswer() {
     ? userAnswer === question.phrase.ru
     : normalize(userAnswer) === normalize(question.phrase.it);
 
+  recordAnswer(ok);
+
   if (ok) {
     listeningState.correct += 1;
     listeningState.feedback = {
@@ -2719,8 +3050,7 @@ function finishListening() {
   stats.lastDate = todayISO();
 
   state.listening = stats;
-  state.xp += earned;
-  markActivity();
+  addXp(earned);
   saveState();
 
   listeningState.earned = earned;
@@ -2812,13 +3142,14 @@ function confirmListeningExit() {
 
 function goHome() {
   try {
-    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes')) {
+    if (history.state && (history.state.page === 'lesson' || history.state.page === 'listening' || history.state.page === 'mistakes' || history.state.page === 'profile')) {
       history.replaceState(null, '');
     }
   } catch (e) {
     // ignore
   }
 
+  profileMonth = null;
   view = { name: 'home' };
   render();
 }
