@@ -6,6 +6,225 @@ let view = { name: 'home' };
 let currentLesson = null;
 let lessonState = null;
 
+const SPEAK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="speak-wave" d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="speak-wave" d="M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+const speech = {
+  supported: typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    typeof window.SpeechSynthesisUtterance === 'function',
+  button: null,
+  token: 0,
+  voicesPromise: null
+};
+
+let speechNoticeTimer = null;
+
+function isItalianText(text) {
+  const value = String(text || '').trim();
+  if (!value) return false;
+  if (/[А-Яа-яЁё]/.test(value)) return false;
+  return /[A-Za-zÀ-ÖØ-öø-ÿ]/.test(value);
+}
+
+function speakButton(text) {
+  if (!speech.supported || !isItalianText(text)) return '';
+
+  return `<button type="button" class="speak-btn" data-speak="${escapeHtml(text)}" aria-label="Прослушать" title="Прослушать">${SPEAK_ICON}</button>`;
+}
+
+function getSpeechVoices() {
+  if (!speech.supported) return [];
+
+  try {
+    return window.speechSynthesis.getVoices() || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function pickItalianVoice(voices) {
+  return voices.find(voice => /^it[-_]IT/i.test(voice.lang || '')) ||
+    voices.find(voice => /^it([-_]|$)/i.test(voice.lang || '')) ||
+    null;
+}
+
+function loadSpeechVoices() {
+  const existing = getSpeechVoices();
+  if (existing.length) return Promise.resolve(existing);
+  if (speech.voicesPromise) return speech.voicesPromise;
+
+  speech.voicesPromise = new Promise(resolve => {
+    const synth = window.speechSynthesis;
+    let finished = false;
+
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(timer);
+      if (synth.removeEventListener) {
+        synth.removeEventListener('voiceschanged', onChange);
+      }
+      speech.voicesPromise = null;
+      resolve(getSpeechVoices());
+    };
+
+    const onChange = () => done();
+    const timer = window.setTimeout(done, 1500);
+
+    if (synth.addEventListener) {
+      synth.addEventListener('voiceschanged', onChange);
+    } else {
+      synth.onvoiceschanged = onChange;
+    }
+  });
+
+  return speech.voicesPromise;
+}
+
+function clearSpeakingButton() {
+  if (!speech.button) return;
+
+  speech.button.classList.remove('speaking');
+  speech.button.setAttribute('aria-label', 'Прослушать');
+  speech.button.title = 'Прослушать';
+  speech.button = null;
+}
+
+function stopSpeaking() {
+  speech.token += 1;
+  clearSpeakingButton();
+
+  if (!speech.supported) return;
+
+  try {
+    const synth = window.speechSynthesis;
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+    }
+  } catch (e) {
+    // ignore
+  }
+}
+
+function finishSpeech(token) {
+  if (token !== speech.token) return;
+  speech.token += 1;
+  clearSpeakingButton();
+}
+
+function showSpeechNotice(message) {
+  let notice = document.getElementById('speechNotice');
+
+  if (!notice) {
+    notice = document.createElement('div');
+    notice.id = 'speechNotice';
+    notice.className = 'speech-notice';
+    notice.setAttribute('role', 'status');
+    notice.setAttribute('aria-live', 'polite');
+    document.body.appendChild(notice);
+  }
+
+  notice.textContent = message;
+  notice.classList.add('visible');
+
+  window.clearTimeout(speechNoticeTimer);
+  speechNoticeTimer = window.setTimeout(function () {
+    notice.classList.remove('visible');
+  }, 2600);
+}
+
+function startUtterance(text, voices, token) {
+  const synth = window.speechSynthesis;
+  const voice = pickItalianVoice(voices);
+
+  if (!voice && voices.length) {
+    finishSpeech(token);
+    showSpeechNotice('На устройстве не найден итальянский голос');
+    return;
+  }
+
+  const utterance = new window.SpeechSynthesisUtterance(text);
+  utterance.lang = (voice && voice.lang) || 'it-IT';
+  if (voice) utterance.voice = voice;
+  utterance.rate = 0.95;
+  utterance.pitch = 1;
+
+  utterance.onend = function () {
+    finishSpeech(token);
+  };
+
+  utterance.onerror = function (event) {
+    if (token !== speech.token) return;
+    finishSpeech(token);
+
+    const error = event && event.error;
+    if (error && error !== 'interrupted' && error !== 'canceled') {
+      showSpeechNotice('Не удалось озвучить фразу');
+    }
+  };
+
+  try {
+    if (synth.speaking || synth.pending) synth.cancel();
+    synth.speak(utterance);
+  } catch (e) {
+    finishSpeech(token);
+    showSpeechNotice('Не удалось озвучить фразу');
+    return;
+  }
+
+  window.setTimeout(function () {
+    if (token !== speech.token) return;
+    if (!synth.speaking && !synth.pending) {
+      finishSpeech(token);
+      showSpeechNotice('Не удалось озвучить фразу');
+    }
+  }, 2000);
+}
+
+function speakText(rawText, button) {
+  const text = String(rawText || '').trim();
+  if (!text || !button) return;
+
+  if (!speech.supported) {
+    showSpeechNotice('Озвучка не поддерживается на этом устройстве');
+    return;
+  }
+
+  if (speech.button === button) {
+    stopSpeaking();
+    return;
+  }
+
+  stopSpeaking();
+
+  const token = ++speech.token;
+
+  speech.button = button;
+  button.classList.add('speaking');
+  button.setAttribute('aria-label', 'Озвучивается…');
+  button.title = 'Остановить озвучку';
+
+  const voices = getSpeechVoices();
+
+  if (voices.length) {
+    startUtterance(text, voices, token);
+    return;
+  }
+
+  loadSpeechVoices().then(function (loaded) {
+    if (token !== speech.token) return;
+    startUtterance(text, loaded, token);
+  });
+}
+
+document.addEventListener('click', function (event) {
+  const target = event.target && event.target.closest ? event.target.closest('[data-speak]') : null;
+  if (!target) return;
+
+  event.preventDefault();
+  speakText(target.getAttribute('data-speak'), target);
+});
+
 function defaultState() {
   return {
     xp: 0,
@@ -272,21 +491,21 @@ function contentToHtml(content) {
   if (!content) return '';
 
   if (typeof content === 'string') {
-    return `<p>${escapeHtml(content)}</p>`;
+    return `<p>${escapeHtml(content)}${speakButton(content)}</p>`;
   }
 
   if (Array.isArray(content)) {
     return `<ul>` + content.map(item => {
       if (typeof item === 'string') {
-        return `<li>${escapeHtml(item)}</li>`;
+        return `<li>${escapeHtml(item)}${speakButton(item)}</li>`;
       }
 
       if (item && item.text) {
-        let li = `<li>${escapeHtml(item.text)}`;
+        let li = `<li>${escapeHtml(item.text)}${speakButton(item.text)}`;
 
         if (item.sub) {
           const subArray = Array.isArray(item.sub) ? item.sub : [item.sub];
-          li += `<ul>` + subArray.map(subItem => `<li>${escapeHtml(subItem)}</li>`).join('') + `</ul>`;
+          li += `<ul>` + subArray.map(subItem => `<li>${escapeHtml(subItem)}${speakButton(subItem)}</li>`).join('') + `</ul>`;
         }
 
         li += `</li>`;
@@ -334,7 +553,7 @@ function mistakeToHtml(mistake) {
 
 function exampleToHtml(example) {
   if (typeof example === 'string') {
-    return `<li>${escapeHtml(example)}</li>`;
+    return `<li>${escapeHtml(example)}${speakButton(example)}</li>`;
   }
 
   if (!example) return '';
@@ -343,7 +562,7 @@ function exampleToHtml(example) {
   const ru = example.ru || example.translation || '';
   const note = example.note || '';
 
-  let html = `<li><b>${escapeHtml(it)}</b>`;
+  let html = `<li><b>${escapeHtml(it)}</b>${speakButton(it)}`;
 
   if (ru) {
     html += ` — ${escapeHtml(ru)}`;
@@ -360,7 +579,7 @@ function exampleToHtml(example) {
 
 function dialogLineToHtml(line) {
   if (typeof line === 'string') {
-    return `<p>${escapeHtml(line)}</p>`;
+    return `<p>${escapeHtml(line)}${speakButton(line)}</p>`;
   }
 
   if (!line) return '';
@@ -376,6 +595,7 @@ function dialogLineToHtml(line) {
   }
 
   html += escapeHtml(text);
+  html += speakButton(text);
 
   if (ru) {
     html += `<br><span class="muted">${escapeHtml(ru)}</span>`;
@@ -396,11 +616,11 @@ function theoryItemToHtml(item) {
   let html = '';
 
   if (item.title) {
-    html += `<h2>${escapeHtml(item.title)}</h2>`;
+    html += `<h2>${escapeHtml(item.title)}${speakButton(item.title)}</h2>`;
   }
 
   if (item.summary) {
-    html += `<p><b>${escapeHtml(item.summary)}</b></p>`;
+    html += `<p><b>${escapeHtml(item.summary)}</b>${speakButton(item.summary)}</p>`;
   }
 
   if (item.rule) {
@@ -544,6 +764,8 @@ function importProgress(file) {
 
 function render() {
   if (!app) return;
+
+  stopSpeaking();
 
   if (view.name === 'home') {
     renderHome();
@@ -747,6 +969,35 @@ function renderTheory() {
   `;
 }
 
+function renderOptions() {
+  return `
+    <div class="options">
+      ${lessonState.currentOptions.map((option, index) => `
+        <div class="option-row">
+          <button
+            type="button"
+            class="option ${lessonState.answer === option ? 'selected' : ''}"
+            data-choice="${index}"
+          >
+            ${escapeHtml(option)}
+          </button>
+          ${speakButton(option)}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function gapSpeechText(sentence, answer) {
+  const parts = splitGapAnswer(answer);
+  let index = 0;
+
+  return String(sentence || '').replace(/___/g, function () {
+    const part = parts[index++];
+    return part ? part : '…';
+  });
+}
+
 function renderExercise() {
   if (!currentLesson.exercises || !currentLesson.exercises.length) {
     completeLesson();
@@ -762,22 +1013,12 @@ function renderExercise() {
     return;
   }
 
+  const questionSpeech = ex.type === 'fill' || ex.type === 'build' ? '' : speakButton(ex.question);
+
   let exerciseBody = '';
 
   if (ex.type === 'choice') {
-    exerciseBody = `
-      <div class="options">
-        ${lessonState.currentOptions.map((option, index) => `
-          <button
-            type="button"
-            class="option ${lessonState.answer === option ? 'selected' : ''}"
-            data-choice="${index}"
-          >
-            ${escapeHtml(option)}
-          </button>
-        `).join('')}
-      </div>
-    `;
+    exerciseBody = renderOptions();
   }
 
   if (ex.type === 'fill') {
@@ -834,23 +1075,12 @@ function renderExercise() {
     exerciseBody = `
       <div class="gap-sentence">
         ${renderGapSentence(ex.sentence, lessonState.answer)}
+        ${speakButton(gapSpeechText(ex.sentence, lessonState.answer))}
       </div>
     `;
 
     if (Array.isArray(ex.options)) {
-      exerciseBody += `
-        <div class="options">
-          ${lessonState.currentOptions.map((option, index) => `
-            <button
-              type="button"
-              class="option ${lessonState.answer === option ? 'selected' : ''}"
-              data-choice="${index}"
-            >
-              ${escapeHtml(option)}
-            </button>
-          `).join('')}
-        </div>
-      `;
+      exerciseBody += renderOptions();
     } else {
       exerciseBody += `
         <input
@@ -872,19 +1102,7 @@ function renderExercise() {
     exerciseBody = renderTableExercise(ex);
 
     if (Array.isArray(ex.options)) {
-      exerciseBody += `
-        <div class="options">
-          ${lessonState.currentOptions.map((option, index) => `
-            <button
-              type="button"
-              class="option ${lessonState.answer === option ? 'selected' : ''}"
-              data-choice="${index}"
-            >
-              ${escapeHtml(option)}
-            </button>
-          `).join('')}
-        </div>
-      `;
+      exerciseBody += renderOptions();
     } else {
       exerciseBody += `
         <input
@@ -998,7 +1216,7 @@ function renderExercise() {
       </div>
 
       <div class="card">
-        <h2>${escapeHtml(ex.question)}</h2>
+        <h2>${escapeHtml(ex.question)}${questionSpeech}</h2>
         ${hintHtml}
         ${exerciseBody}
       </div>
@@ -1021,14 +1239,17 @@ function renderMatchExercise(ex) {
     const selected = m.selectedLeft === index;
 
     return `
-      <button
-        type="button"
-        class="option match-left ${matched ? 'matched' : ''} ${selected ? 'selected' : ''}"
-        data-match-left="${index}"
-        ${matched ? 'disabled' : ''}
-      >
-        ${escapeHtml(pair.left)}
-      </button>
+      <div class="match-item">
+        <button
+          type="button"
+          class="option match-left ${matched ? 'matched' : ''} ${selected ? 'selected' : ''}"
+          data-match-left="${index}"
+          ${matched ? 'disabled' : ''}
+        >
+          ${escapeHtml(pair.left)}
+        </button>
+        ${speakButton(pair.left)}
+      </div>
     `;
   }).join('');
 
@@ -1036,14 +1257,17 @@ function renderMatchExercise(ex) {
     const used = Boolean(m.matched[item.pairIndex]);
 
     return `
-      <button
-        type="button"
-        class="option match-right ${used ? 'matched' : ''}"
-        data-match-right="${item.pairIndex}"
-        ${used ? 'disabled' : ''}
-      >
-        ${escapeHtml(item.text)}
-      </button>
+      <div class="match-item">
+        <button
+          type="button"
+          class="option match-right ${used ? 'matched' : ''}"
+          data-match-right="${item.pairIndex}"
+          ${used ? 'disabled' : ''}
+        >
+          ${escapeHtml(item.text)}
+        </button>
+        ${speakButton(item.text)}
+      </div>
     `;
   }).join('');
 
@@ -1066,19 +1290,7 @@ function renderDialogChoiceExercise(ex) {
     ? `<div class="dialog-context">` + ex.dialog.map(dialogLineToHtml).join('') + `</div>`
     : '';
 
-  const optionsHtml = `
-    <div class="options">
-      ${lessonState.currentOptions.map((option, index) => `
-        <button
-          type="button"
-          class="option ${lessonState.answer === option ? 'selected' : ''}"
-          data-choice="${index}"
-        >
-          ${escapeHtml(option)}
-        </button>
-      `).join('')}
-    </div>
-  `;
+  const optionsHtml = renderOptions();
 
   return dialogHtml + optionsHtml;
 }
@@ -1100,26 +1312,16 @@ function renderErrorChoiceExercise(ex) {
       `;
     }).join(' ');
 
-    return `<div class="error-sentence">${tokensHtml}</div>`;
+    const tokenSentence = ex.tokens.map(token => token.text).join(' ');
+
+    return `<div class="error-sentence">${tokensHtml}${speakButton(tokenSentence)}</div>`;
   }
 
   const sentenceHtml = ex.sentence
-    ? `<div class="error-sentence-plain">${escapeHtml(ex.sentence)}</div>`
+    ? `<div class="error-sentence-plain">${escapeHtml(ex.sentence)}${speakButton(ex.sentence)}</div>`
     : '';
 
-  const optionsHtml = `
-    <div class="options">
-      ${lessonState.currentOptions.map((option, index) => `
-        <button
-          type="button"
-          class="option ${lessonState.answer === option ? 'selected' : ''}"
-          data-choice="${index}"
-        >
-          ${escapeHtml(option)}
-        </button>
-      `).join('')}
-    </div>
-  `;
+  const optionsHtml = renderOptions();
 
   return sentenceHtml + optionsHtml;
 }

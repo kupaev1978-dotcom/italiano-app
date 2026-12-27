@@ -561,3 +561,144 @@ code {
     font-size: 18px;
   }
 }
+
+
+
+.speak-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  margin-left: 6px;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--blue-dark);
+  vertical-align: middle;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.speak-btn svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.speak-btn:active {
+  transform: translateY(1px);
+}
+
+.speak-btn .speak-wave {
+  opacity: 0.4;
+  transition: opacity 0.15s ease;
+}
+
+.speak-btn.speaking {
+  background: #e7f5fe;
+  border-color: var(--blue);
+  color: var(--blue-dark);
+}
+
+.speak-btn.speaking .speak-wave {
+  opacity: 1;
+  animation: speak-wave 0.8s ease-in-out infinite;
+}
+
+.speak-btn.speaking .speak-wave + .speak-wave {
+  animation-delay: 0.2s;
+}
+
+@keyframes speak-wave {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.option-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.option-row .option {
+  flex: 1;
+  min-width: 0;
+}
+
+.option-row .speak-btn {
+  width: 44px;
+  min-width: 44px;
+  height: auto;
+  margin-left: 0;
+}
+
+.match-item {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.match-item .option {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.match-item .speak-btn {
+  width: 40px;
+  min-width: 40px;
+  height: auto;
+  margin-left: 0;
+}
+
+.gap-sentence .speak-btn,
+.error-sentence-plain .speak-btn {
+  margin-left: 10px;
+}
+
+.error-sentence .speak-btn {
+  margin-left: auto;
+}
+
+.dialog p .speak-btn {
+  margin-left: 6px;
+}
+
+.speech-notice {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 12px);
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: #3c3c3c;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1000;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.speech-notice.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
