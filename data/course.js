@@ -220,6 +220,19 @@ window.COURSE = {
             { id: "a2-u3-l5", title: "Ne: quantità e parte di un tutto" },
             { id: "a2-u3-l6", title: "Checkpoint: pronomi diretti e ne", type: "checkpoint", xp: 70 }
           ]
+        },
+
+        {
+          id: "A2-U4",
+          title: "A2-U4 - Pronomi indiretti: a chi?",
+          lessons: [
+            { id: "a2-u4-l1", title: "Pronomi indiretti: mi, ti, gli, le, ci, vi, gli" },
+            { id: "a2-u4-l2", title: "Verbi con il dativo: piacere, sembrare, mancare, telefonare" },
+            { id: "a2-u4-l3", title: "Pronomi indiretti con i verbi modali e il passato prossimo" },
+            { id: "a2-u4-l4", title: "Negazione e domande con i pronomi indiretti" },
+            { id: "a2-u4-l5", title: "Errori tipici: mi piace, gli dico, lo chiamo" },
+            { id: "a2-u4-l6", title: "Checkpoint: pronomi indiretti", type: "checkpoint", xp: 60 }
+          ]
         }
       ]
     }
